@@ -1,119 +1,117 @@
 :root {
-    --fond: #0c1220;
-    --ambre: #ffa84a;
+  --fond: #0c1220;
+  --ambre: #ffa84a;
 }
 
-
 .screen {
-    display: none;
+  display: none;
 }
 
 .screen.active {
-    display: flex;
-    gap: 3vh;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  gap: 3vh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 
-    width: 100vw;
-    height: 100vh;
-    background-color: var(--fond);
-    color: var(--ambre);
-    text-shadow: 0 0 8px var(--ambre);
-    
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--fond);
+  color: var(--ambre);
+  text-shadow: 0 0 8px var(--ambre);
 }
 
 .cadre {
-    position: fixed;
-    pointer-events: none;
-    top: 15px;
-    right: 15px;
-    left: 15px;
-    bottom: 15px;
-    border: 3px solid var(--ambre);
-    border-radius: 30px;
-    box-shadow: 0 0 6px var(--ambre);
+  position: fixed;
+  pointer-events: none;
+  top: 15px;
+  right: 15px;
+  left: 15px;
+  bottom: 15px;
+  border: 3px solid var(--ambre);
+  border-radius: 30px;
+  box-shadow: 0 0 6px var(--ambre);
 }
 
 .miss-minutes {
-    width: 48vh;
-    height: 39vh;
-    border: 1px dashed var(--ambre);
+  width: 48vh;
+  height: 39vh;
+  border: 1px dashed var(--ambre);
 }
 
 .fleche {
-    background: var(--ambre);
-    color: var(--fond);
-    padding: 1vh 5vh;
-    text-shadow: none;
+  background: var(--ambre);
+  color: var(--fond);
+  padding: 1vh 5vh;
+  text-shadow: none;
+}
 
-
+#signin button:active .fleche {
+    transform: scale(0.8);
 }
 
 h1 {
-    margin: 0;
+  margin: 0;
 }
 
 p {
-    margin: 0;
+  margin: 0;
 }
 
 #signin h1 {
-    background: var(--ambre);
-    color: var(--fond);
-    padding: 1vh 3vh;
-    border-radius: 10px;
-    text-shadow: none;
-    box-shadow: 0 0 6px var(--ambre);
-    font-size: 16vh;
-    width: 61vh;
-    text-align: center;
+  background: var(--ambre);
+  color: var(--fond);
+  padding: 1vh 3vh;
+  border-radius: 10px;
+  text-shadow: none;
+  box-shadow: 0 0 6px var(--ambre);
+  font-size: 16vh;
+  width: 61vh;
+  text-align: center;
 }
 
 #signin button {
-    width: 62vh;
-    height: 12vh;
-    font-size: 4.5vh;
-    border: 3px solid var(--ambre); 
-    box-shadow: 0 0 6px var(--ambre);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 2vh;
-
+  width: 62vh;
+  height: 12vh;
+  font-size: 4.5vh;
+  border: 3px solid var(--ambre);
+  box-shadow: 0 0 6px var(--ambre);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2vh;
 }
 
 #signin p {
-    font-size: 2.5vh;
+  font-size: 2.5vh;
 }
 
-
 button {
-    font-family: VT323, monospace;
-    background: none; 
-    color: inherit;
-    border: 1px solid var(--ambre);
-    text-shadow: inherit;
-
+  font-family: VT323, monospace;
+  background: none;
+  color: inherit;
+  border: 1px solid var(--ambre);
+  text-shadow: inherit;
 }
 
 body {
-    margin: 0;
-    font-family: VT323, monospace;
+  margin: 0;
+  font-family: VT323, monospace;
 }
 
-
 .scanlines {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
 
-    background: repeating-linear-gradient(
+  background: repeating-linear-gradient(
     to bottom,
-    transparent 0px, transparent 2px,
-    rgba(0, 0, 0, 0.3) 2px, rgba(0, 0, 0, 0.3) 3px
-    );
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.3) 2px,
+    rgba(0, 0, 0, 0.3) 3px
+  );
 }
