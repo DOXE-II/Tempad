@@ -90,6 +90,32 @@ p {
   font-size: 2.5vh;
 }
 
+#login input {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: 3px solid var(--ambre);
+  font-size: 5vh;
+  width: 56vh;
+  height: 9vh;
+  outline: none;
+}
+
+#login p {
+  font-size: 5vh;
+}
+
+#login h1 {
+  font-size: 18vh;
+}
+
+#ok-btn {
+  font-size: 6vh;
+  border: 3px solid var(--ambre);
+  padding: 0.5vh 2vh;
+  box-shadow: 0 0 6px var(--ambre);
+}
+
 button {
   font-family: VT323, monospace;
   background: none;
