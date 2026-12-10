@@ -1,6 +1,6 @@
 :root {
   --fond: #0c1220;
-  --ambre: #ffa84a;
+  --ambre: #f99519;
 }
 
 .screen {
@@ -36,18 +36,20 @@
 .miss-minutes {
   width: 48vh;
   height: 39vh;
-  border: 1px dashed var(--ambre);
+
 }
 
-.miss-minutes.bras-bas {
-  border-style: solid;
+#miss-img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
+
+
 
 .fleche {
-  background: var(--ambre);
-  color: var(--fond);
-  padding: 1vh 5vh;
-  text-shadow: none;
+ height: 6vh;
+ image-rendering: pixelated;
 }
 
 #signin button:active .fleche {
@@ -105,8 +107,8 @@ p {
   font-size: 5vh;
 }
 
-#login h1 {
-  font-size: 18vh;
+.logo {
+  height: 18vh;
 }
 
 #ok-btn {
@@ -144,4 +146,19 @@ body {
     rgba(0, 0, 0, 0.3) 2px,
     rgba(0, 0, 0, 0.3) 3px
   );
+}
+
+@keyframes ok-valide {
+    0% { color: var(--fond)};
+    15% {color: var(--ambre)};
+    30% {color: var(--fond)};
+    45% {color: var(--ambre)};
+    60% {color: var(--fond)};
+    75% {color:}
+
+    60% { opacity: 1; }
+}
+
+.lampe {
+    animation: clignote 1s;
 }

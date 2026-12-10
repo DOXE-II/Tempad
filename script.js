@@ -26,13 +26,22 @@ bootBouton.addEventListener("click", function () {
     setTimeout(function () {
       const bulle = document.getElementById("bulle");
       bulle.textContent = "SIGN IN";
+      regard = 2;
     }, 2000);
   });
 });
 
-const missMinutes = document.querySelector(".miss-minutes");
+const missImg = document.getElementById("miss-img");
+let regard = 1;
+let bras = "Up";
+
 setInterval(function () {
-  missMinutes.classList.toggle("bras-bas");
+  if (bras === "Up") {
+    bras = "Down";
+  } else {
+    bras = "Up";
+  }
+  missImg.src = "assets/Miss_Minutes_Hello_" + bras + "_0" + regard + ".png";
 }, 500);
 
 const okBouton = document.getElementById("ok-btn");
@@ -45,6 +54,6 @@ okBouton.addEventListener("click", function () {
     ecranLogin.classList.remove("active");
     ecranListe.classList.add("active");
   } else {
-    value = "";
+    champId.value = "";
   }
 });
