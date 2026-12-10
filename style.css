@@ -39,6 +39,10 @@
   border: 1px dashed var(--ambre);
 }
 
+.miss-minutes.bras-bas {
+  border-style: solid;
+}
+
 .fleche {
   background: var(--ambre);
   color: var(--fond);

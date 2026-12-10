@@ -29,3 +29,8 @@ document.documentElement.requestFullscreen().then(function () {
     }, 2000);
   });
 });
+
+const missMinutes =  document.querySelector(".miss-minutes");
+  setInterval (function () {
+    missMinutes.classList.toggle("bras-bas");
+  },500 );
