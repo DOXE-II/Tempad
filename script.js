@@ -15,7 +15,7 @@ boutons.forEach(function (bouton) {
 const bootBouton = document.getElementById("boot-btn");
 
 bootBouton.addEventListener("click", function () {
-document.documentElement.requestFullscreen().then(function () {
+  document.documentElement.requestFullscreen().then(function () {
     screen.orientation.lock("landscape");
 
     const ecranBoot = document.getElementById("boot");
@@ -30,7 +30,21 @@ document.documentElement.requestFullscreen().then(function () {
   });
 });
 
-const missMinutes =  document.querySelector(".miss-minutes");
-  setInterval (function () {
-    missMinutes.classList.toggle("bras-bas");
-  },500 );
+const missMinutes = document.querySelector(".miss-minutes");
+setInterval(function () {
+  missMinutes.classList.toggle("bras-bas");
+}, 500);
+
+const okBouton = document.getElementById("ok-btn");
+okBouton.addEventListener("click", function () {
+  const champId = document.getElementById("agent-id");
+  if (champId.value === "CANTINA") {
+    const ecranLogin = document.getElementById("login");
+    const ecranListe = document.getElementById("actionlist");
+
+    ecranLogin.classList.remove("active");
+    ecranListe.classList.add("active");
+  } else {
+    value = "";
+  }
+});
