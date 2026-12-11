@@ -11,13 +11,24 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <!-- Filtre de pixelisation : imite la basse résolution d'un vieil écran.
+         Taille des pixels N : feComposite width/height = N, feFlood x/y et radius = N/2 -->
+    <svg width="0" height="0" style="position: absolute">
+      <filter id="pixel" x="0" y="0">
+        <feFlood x="1" y="1" width="1" height="1" />
+        <feComposite width="3" height="3" />
+        <feTile result="grille" />
+        <feComposite in="SourceGraphic" in2="grille" operator="in" />
+        <feMorphology operator="dilate" radius="1" />
+      </filter>
+    </svg>
     <section id="boot" class="screen active">
       <button id="boot-btn">POWER</button>
     </section>
     <section id="signin" class="screen">
       <h1 id="bulle">HOWDY!</h1>
       <div class="miss-minutes" >
-        <img src="assets/Miss_Minutes_Hello_Up_01.png" id="miss-img" alt="Miss Minutes Down 01">
+        <canvas id="miss-canvas" width="220" height="156"></canvas>
       </div>
       <button class="nav-btn" data-target="login">
         Enter Agent ID

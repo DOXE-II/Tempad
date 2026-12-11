@@ -31,9 +31,53 @@ bootBouton.addEventListener("click", function () {
   });
 });
 
-const missImg = document.getElementById("miss-img");
+// --- Miss Minutes en basse résolution ---
+// Le SVG est dessiné dans un tout petit canvas (220 x 156 pixels), comme sur un
+// vieil écran à faible résolution. Le CSS l'agrandit ensuite en gardant les gros pixels.
+const missCanvas = document.getElementById("miss-canvas");
+const ctx = missCanvas.getContext("2d");
+const imagesMiss = {}; // les SVG déjà chargés, pour ne pas les recharger à chaque fois
+
+function dessinerMiss(chemin) {
+  // charger l'image une seule fois
+  if (!imagesMiss[chemin]) {
+    imagesMiss[chemin] = new Image();
+    imagesMiss[chemin].src = chemin;
+  }
+  const img = imagesMiss[chemin];
+
+  // si elle n'est pas encore chargée, on réessaie quand elle l'est
+  if (!img.complete) {
+    img.onload = function () {
+      dessinerMiss(chemin);
+    };
+    return;
+  }
+
+  // dessiner le SVG en tout petit
+  ctx.clearRect(0, 0, missCanvas.width, missCanvas.height);
+  ctx.drawImage(img, 0, 0, missCanvas.width, missCanvas.height);
+
+  // chaque pixel est soit allumé (ambre), soit éteint : pas de demi-teinte,
+  // comme un vieil écran. C'est ce qui crée l'escalier et les petits trous.
+  const pixels = ctx.getImageData(0, 0, missCanvas.width, missCanvas.height);
+  const d = pixels.data; // 4 valeurs par pixel : rouge, vert, bleu, opacité
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] > 150) {
+      d[i] = 249; // f9
+      d[i + 1] = 149; // 95
+      d[i + 2] = 25; // 19
+      d[i + 3] = 255;
+    } else {
+      d[i + 3] = 0;
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+}
+
 let regard = 1;
 let bras = "Up";
+dessinerMiss("assets/Miss_Minutes_Hello_Up_01.svg");
 
 setInterval(function () {
   if (bras === "Up") {
@@ -41,7 +85,7 @@ setInterval(function () {
   } else {
     bras = "Up";
   }
-  missImg.src = "assets/Miss_Minutes_Hello_" + bras + "_0" + regard + ".png";
+  dessinerMiss("assets/Miss_Minutes_Hello_" + bras + "_0" + regard + ".svg");
 }, 500);
 
 const okBouton = document.getElementById("ok-btn");
