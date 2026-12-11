@@ -51,6 +51,7 @@
 .fleche {
  height: 6vh;
  image-rendering: pixelated;
+ filter: drop-shadow(0 0 6px var(--ambre));
 }
 
 #signin button:active .fleche {
@@ -108,6 +109,10 @@ p {
   width: 56vh;
   height: 9vh;
   outline: none;
+  box-shadow: 0 0 6px var(--ambre);
+  padding: 0 2vh;
+  box-sizing: border-box;
+  filter: drop-shadow(0 0 6px var(--ambre));
 }
 
 #login p {
@@ -116,6 +121,7 @@ p {
 
 .logo {
   height: 18vh;
+  filter: drop-shadow(0 0 6px var(--ambre));
 }
 
 #ok-btn {
