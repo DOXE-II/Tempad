@@ -36,7 +36,6 @@
 .miss-minutes {
   width: 42vh;
   height: 30vh;
-
 }
 
 #miss-canvas {
@@ -46,16 +45,14 @@
   filter: drop-shadow(0 0 6px var(--ambre));
 }
 
-
-
 .fleche {
- height: 6vh;
- image-rendering: pixelated;
- filter: drop-shadow(0 0 6px var(--ambre));
+  height: 6vh;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px var(--ambre));
 }
 
 #signin button:active .fleche {
-    transform: scale(0.8);
+  transform: scale(0.8);
 }
 
 h1 {
@@ -161,24 +158,78 @@ body {
   );
 }
 
-@keyframes ok-valide {
-    0% { color: var(--fond)};
-    15% {color: var(--ambre)};
-    30% {color: var(--fond)};
-    45% {color: var(--ambre)};
-    60% {color: var(--fond)};
-    75% {color:}
+#actionlist {
+  flex-direction: row;
+  gap: 10vh;
+}
 
-    60% { opacity: 1; }
+.icones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vh;
+}
+
+.icone {
+  width: 18vh;
+  height: 18vh;
+  font-size: 3vh;
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2vh;
+}
+
+.liste h2 {
+  margin: 0;
+  font-size: 7vh;
+}
+
+.liste p, .liste button {
+  font-size: 6vh;
+}
+
+.liste button {
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.statut {
+  position: absolute;
+  bottom: 7vh;
+  left: 8vh;
+  margin: 0;
+  font-size: 3vh;
+}
+
+@keyframes ok-valide {
+  0% {
+    color: var(--fond);
+  }
+  15% {
+    color: var(--ambre);
+  }
+  30% {
+    color: var(--fond);
+  }
+  45% {
+    color: var(--ambre);
+  }
+  60% {
+    color: var(--fond);
+  }
+  75% {
+    color: var(--ambre);
+  }
+
+  100% {
+    background: var(--fond);
+  }
 }
 
 .lampe {
-    animation: clignote 1s;
-}
-
-@keyframes ok-valide {
-  0% {color: var(--fond)};
-  15%
-  30% {color: var(--fond)};
-  60% {color: var(--fond)};
+  animation: clignote 1s;
 }
