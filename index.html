@@ -57,12 +57,21 @@
       <div class="liste">
         <h2>ACTION LIST ////</h2>
         <p id="programme">SELECT PROGRAM</p>
-        <button id="btn-options">1.OPTIONS</button>
+        <button id="btn-options" class="nav-btn" data-target="options">1.OPTIONS</button>
         <button id="btn-run">2.RUN PROGRAM</button>
         <button id="btn-cache">3.CLEAR CACHE</button>
 
       </div>
       <p class="statut">04.12.1985    8232.467 // 9751.202</p>
+    </section>
+    <section id="options" class="screen">
+      <div class="liste" >
+        <h2>SELECT PROGRAM</h2>
+        <button class="nav-btn choix" data-target="actionlist" data-programme="SCANNER">1.SCANNER</button>
+        <button class="nav-btn choix" data-target="actionlist" data-programme="DETECTION" >2.DETECTION</button>
+        <button class="nav-btn choix" data-target="actionlist" data-programme="TIMELINE">3.TIMELINE</button>
+      </div>
+
     </section>
 
     <div class="cadre"></div>

@@ -88,6 +88,18 @@ setInterval(function () {
   dessinerMiss("assets/Miss_Minutes_Hello_" + bras + "_0" + regard + ".svg");
 }, 500);
 
+
+let programmeChoisi = "";
+const choix = document.querySelectorAll(".choix");
+
+choix.forEach(function (bouton) {
+  bouton.addEventListener("click", function () {
+    programmeChoisi = bouton.dataset.programme;
+    document.getElementById("programme").textContent = "PROGRAM : " + programmeChoisi ;
+  });
+});
+
+
 const okBouton = document.getElementById("ok-btn");
 okBouton.addEventListener("click", function () {
   const champId = document.getElementById("agent-id");
@@ -100,4 +112,5 @@ okBouton.addEventListener("click", function () {
   } else {
     champId.value = "";
   }
+
 });
