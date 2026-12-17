@@ -236,6 +236,13 @@ const logoFonce = new Image();
 logoFonce.src = "assets/Logo_TVA_02.svg";
 const logoClair = new Image();
 logoClair.src = "assets/Logo_TVA_01.svg";
+// les 5 mini icônes de la marge gauche (01 = la plus haute, 05 = la plus basse)
+const miniIcones = [];
+for (let i = 1; i <= 5; i++) {
+  const img = new Image();
+  img.src = "assets/Mini_Icone_0" + i + ".svg";
+  miniIcones.push(img);
+}
 
 function dessinerAlerte() {
   crayon2.clearRect(0, 0, 800, 360);
@@ -356,6 +363,14 @@ function dessinerAlerte() {
   crayon2.shadowBlur = 4;
   crayon2.drawImage(logoClair, 712, 268, 72, 34);
   crayon2.shadowBlur = 0;
+
+  // 8. les 5 mini icônes, dans la marge entre le cadre extérieur et le cadre du graphique
+  // calées sur la grille de 16 px : chaque icône (12 px) est centrée dans une case, avec une case vide entre deux
+  // x = 26 : juste après le trait du cadre extérieur (x = 4 à 5), + 20 à cause du décalage de -20 ; y : ligne 9 de la grille
+  for (let i = 0; i < 5; i++) {
+    const hauteur = i === 0 ? 12 : 12 * (6 / 7); // l'icône 01 est carrée, les autres font 7 x 6 cases
+    crayon2.drawImage(miniIcones[i], 26, 146 + i * 32 + (12 - hauteur) / 2, 12, hauteur);
+  }
   crayon2.restore(); // fin du décalage
 }
 

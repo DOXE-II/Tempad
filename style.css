@@ -246,6 +246,26 @@ body {
   filter: drop-shadow(0 0 4px var(--ambre));
 }
 
+/* les 5 mini icônes, en colonne dans la marge de gauche (entre le cadre et la grille) */
+.mini-icones {
+  position: absolute;
+  /* calé sur la grille de fond (cases de 5.6h, qui commence à 15px) :
+     1 case de large, et une case vide entre chaque icône */
+  left: calc(15px + 3px); /* 1re colonne de la grille, juste après le trait du cadre (15px + 3px) */
+  top: calc(15px + 33.6 * var(--h)); /* 7e ligne de la grille */
+  display: flex;
+  flex-direction: column;
+  gap: calc(5.6 * var(--h));
+}
+
+.mini-icones img {
+  width: calc(5.6 * var(--h));
+  height: calc(5.6 * var(--h)); /* une case entière... */
+  padding: calc(0.8 * var(--h)); /* ...dont l'icône ne prend que le centre : 4h */
+  box-sizing: border-box;
+  filter: drop-shadow(0 0 2px var(--ambre));
+}
+
 /* le logo TVA dans un rectangle, collé au coin bas-droit du cadre (15px comme .cadre) */
 .logo-action {
   position: absolute;
@@ -323,8 +343,8 @@ body {
 
 .statut {
   position: absolute;
-  bottom: calc(3.5 * var(--h)); /* juste au-dessus du cadre, comme dans la série */
-  left: calc(5 * var(--h));
+  bottom: calc(18px + 1 * var(--h)); /* 18px = cadre (15px + 3px de trait) : le texte est posé juste au-dessus */
+  left: calc(9 * var(--h)); /* aligné avec le début des icônes (padding-left de #actionlist) */
   margin: 0;
   font-size: calc(5.5 * var(--h));
   white-space: pre; /* garde les espaces entre la date et les coordonnées */
