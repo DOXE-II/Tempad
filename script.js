@@ -1,3 +1,16 @@
+// --- HAUTEUR DE L'ÉCRAN ---
+// Firefox sur Android ne recalcule pas toujours les tailles en dvh après une rotation.
+// On mesure donc nous-mêmes 1 % de la hauteur visible, et on la donne au CSS (variable --h),
+// au chargement et à chaque changement de taille ou d'orientation.
+function mesurerHauteur() {
+  document.documentElement.style.setProperty("--h", window.innerHeight / 100 + "px");
+}
+mesurerHauteur();
+window.addEventListener("resize", mesurerHauteur);
+screen.orientation.addEventListener("change", function () {
+  setTimeout(mesurerHauteur, 300); // petit délai : laisser la rotation se terminer
+});
+
 const boutons = document.querySelectorAll(".nav-btn");
 
 boutons.forEach(function (bouton) {

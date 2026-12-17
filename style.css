@@ -1,4 +1,6 @@
 :root {
+  /* 1 % de la hauteur visible : recalculé en JS à chaque rotation (voir script.js) */
+  --h: 1dvh;
   --fond: #0c1220;
   --ambre: #f99519;
 }
@@ -9,13 +11,13 @@
 
 .screen.active {
   display: flex;
-  gap: 3vh;
+  gap: calc(3 * var(--h));
   flex-direction: column;
   justify-content: center;
   align-items: center;
 
   width: 100vw;
-  height: 100vh;
+  height: calc(100 * var(--h));
   background-color: var(--fond);
   color: var(--ambre);
   text-shadow: 0 0 8px var(--ambre);
@@ -34,8 +36,8 @@
 }
 
 .miss-minutes {
-  width: 42vh;
-  height: 30vh;
+  width: calc(42 * var(--h));
+  height: calc(30 * var(--h));
 }
 
 #miss-canvas {
@@ -46,7 +48,7 @@
 }
 
 .fleche {
-  height: 6vh;
+  height: calc(6 * var(--h));
   image-rendering: pixelated;
   filter: drop-shadow(0 0 6px var(--ambre));
 }
@@ -66,35 +68,35 @@ p {
 #signin h1 {
   background: url("assets/Bulle_Howdy_SignIn.png") no-repeat;
   background-size: 100% 100%;
-  height: 22vh;
+  height: calc(22 * var(--h));
   image-rendering: pixelated;
   filter: drop-shadow(0 0 6px var(--ambre));
   box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-bottom: 4vh;
+  padding-bottom: calc(4 * var(--h));
   color: var(--fond);
   text-shadow: none;
-  font-size: 16vh;
-  width: 61vh;
+  font-size: calc(16 * var(--h));
+  width: calc(61 * var(--h));
   text-align: center;
 }
 
 #signin button {
-  width: 62vh;
-  height: 12vh;
-  font-size: 4.5vh;
+  width: calc(62 * var(--h));
+  height: calc(12 * var(--h));
+  font-size: calc(4.5 * var(--h));
   border: 3px solid var(--ambre);
   box-shadow: 0 0 6px var(--ambre);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2vh;
+  padding: calc(2 * var(--h));
 }
 
 #signin p {
-  font-size: 2.5vh;
+  font-size: calc(2.5 * var(--h));
 }
 
 #login input {
@@ -102,29 +104,29 @@ p {
   color: inherit;
   background: none;
   border: 3px solid var(--ambre);
-  font-size: 5vh;
-  width: 56vh;
-  height: 9vh;
+  font-size: calc(5 * var(--h));
+  width: calc(56 * var(--h));
+  height: calc(9 * var(--h));
   outline: none;
   box-shadow: 0 0 6px var(--ambre);
-  padding: 0 2vh;
+  padding: 0 calc(2 * var(--h));
   box-sizing: border-box;
   filter: drop-shadow(0 0 6px var(--ambre));
 }
 
 #login p {
-  font-size: 5vh;
+  font-size: calc(5 * var(--h));
 }
 
 .logo {
-  height: 18vh;
+  height: calc(18 * var(--h));
   filter: drop-shadow(0 0 6px var(--ambre));
 }
 
 #ok-btn {
-  font-size: 6vh;
+  font-size: calc(6 * var(--h));
   border: 3px solid var(--ambre);
-  padding: 0.5vh 2vh;
+  padding: calc(0.5 * var(--h)) calc(2 * var(--h));
   box-shadow: 0 0 6px var(--ambre);
 }
 
@@ -139,6 +141,7 @@ button {
 body {
   margin: 0;
   font-family: VT323, monospace;
+  overflow: hidden; /* pas de défilement, comme sur un vrai appareil */
 }
 
 .scanlines {
@@ -146,7 +149,7 @@ body {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100vh;
+  height: calc(100 * var(--h));
   pointer-events: none;
 
   background: repeating-linear-gradient(
@@ -160,36 +163,36 @@ body {
 
 #actionlist {
   flex-direction: row;
-  gap: 10vh;
+  gap: calc(10 * var(--h));
 }
 
 .icones {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5vh;
+  gap: calc(5 * var(--h));
 }
 
 .icone {
-  width: 18vh;
-  height: 18vh;
-  font-size: 3vh;
+  width: calc(18 * var(--h));
+  height: calc(18 * var(--h));
+  font-size: calc(3 * var(--h));
 }
 
 .liste {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2vh;
+  gap: calc(2 * var(--h));
 }
 
 .liste h2 {
   margin: 0;
-  font-size: 7vh;
+  font-size: calc(7 * var(--h));
 }
 
 .liste p,
 .liste button {
-  font-size: 6vh;
+  font-size: calc(6 * var(--h));
 }
 
 .liste button {
@@ -200,15 +203,15 @@ body {
 
 .statut {
   position: absolute;
-  bottom: 7vh;
-  left: 8vh;
+  bottom: calc(7 * var(--h));
+  left: calc(8 * var(--h));
   margin: 0;
-  font-size: 3vh;
+  font-size: calc(3 * var(--h));
 }
 
 #timeline-canvas {
   /* le graphique occupe presque tout l'écran, comme sur le TemPad de la série */
-  width: min(86vw, 180vh);
+  width: min(86vw, calc(180 * var(--h)));
   aspect-ratio: 800 / 300; /* même proportion que la résolution du canvas : pas de déformation */
   height: auto;
   border: 2px solid var(--ambre);
@@ -216,11 +219,11 @@ body {
 }
 
 #etat-timeline {
-  font-size: 5vh;
+  font-size: calc(5 * var(--h));
   margin: 0;
   position: absolute; /* en bas à gauche, sous le graphique */
-  bottom: 6vh;
-  left: 8vh;
+  bottom: calc(6 * var(--h));
+  left: calc(8 * var(--h));
 }
 
 /* pas de titre sur l'écran de la série : on le cache */
@@ -231,8 +234,8 @@ body {
 /* bouton de retour discret, en bas à droite */
 #timeline .nav-btn {
   position: absolute;
-  bottom: 6vh;
-  right: 8vh;
+  bottom: calc(6 * var(--h));
+  right: calc(8 * var(--h));
 }
 
 @keyframes ok-valide {
