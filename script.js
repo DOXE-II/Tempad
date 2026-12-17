@@ -148,34 +148,44 @@ okBouton.addEventListener("click", function () {
 const timelineCanvas = document.getElementById("timeline-canvas");
 const crayon = timelineCanvas.getContext("2d");
 let decalage = 0;
-function dessinerBranche (depart, sens) {
-  const yDepart = 150 + Math.sin(depart /100 + decalage) * 20;
+let croissance = 120;
+function dessinerBranche(depart, sens, ecart) {
+  const yDepart = 150 + Math.sin(depart / 100 + decalage) * 20;
   crayon.strokeStyle = "#f99519";
   crayon.lineWidth = 2;
   crayon.beginPath();
-  crayon.moveTo (depart, yDepart);
-  crayon.quadraticCurveTo (depart + 60, yDepart, depart + 120, yDepart + sens * 70);
+  crayon.moveTo(depart, yDepart);
+  crayon.quadraticCurveTo(
+    depart + 60,
+    yDepart,
+    depart + 120,
+    yDepart + sens * ecart,
+  );
   crayon.stroke();
-};
+}
 function dessinerTimeline() {
-  crayon.clearRect(0,0,800,300);
+  crayon.clearRect(0, 0, 800, 300);
   crayon.strokeStyle = "#c8d4ff";
   crayon.lineWidth = 3;
   crayon.beginPath();
   for (let x = 0; x <= 800; x = x + 10) {
-    const y = 150 + Math.sin(x /100 + decalage) * 20;
+    const y = 150 + Math.sin(x / 100 + decalage) * 20;
     crayon.lineTo(x, y);
   }
   crayon.stroke();
-  dessinerBranche(150, -1);
-  dessinerBranche(300, 1);
-  dessinerBranche(450, -1);
-  dessinerBranche(600, 1);
-  
-  
-};
+  dessinerBranche(150, -1, 70);
+  dessinerBranche(300, 1, 70);
+  dessinerBranche(450, -1, 70);
+  dessinerBranche(600, 1, 70);
+  dessinerBranche(380, -1, croissance);
+}
 
-  setInterval(function () {
-    decalage = decalage + 0.05;
-    dessinerTimeline();
-  },30);
+setInterval(function () {
+  decalage = decalage + 0.05;
+  croissance = croissance + 0.5;
+  if (croissance > 130) {
+    document.getElementById("etat-timeline").textContent = "BRANCH DETECTED";
+  }
+
+  dessinerTimeline();
+}, 30);
