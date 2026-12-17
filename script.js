@@ -123,11 +123,11 @@ runBouton.addEventListener("click", function () {
   if (programmeChoisi !== "") {
     croissance = 70;
     document.getElementById("etat-timeline").textContent = "TIMELINE RESET";
-    (setTimeout(function () {
-      document.getElementById("etat-timline").textContent = "TIMELINE STABLE";
-    }),
-      2000);
+    setTimeout(function () {
+      document.getElementById("etat-timeline").textContent = "TIMELINE STABLE";
+    }, 2000);
     brancheDetectee = false;
+    progression = 0;
     const ecranActuel = document.querySelector(".screen.active");
     const ecranProgramme = document.getElementById(
       programmeChoisi.toLowerCase(),
@@ -382,6 +382,18 @@ resetBouton.addEventListener("click", function () {
     document.getElementById("etat-timeline").textContent = "TIMELINE STABLE";
   }, 2000);
 });
+
+// --- ÉCRAN SCANNER : la barre de progression ---
+let progression = 0;
+setInterval(function () {
+  if (document.getElementById("scanner").classList.contains("active")) {
+    if (progression < 100) {
+      progression = progression + 1;
+    }
+    document.getElementById("barre-remplie").style.width = progression + "%";
+    document.getElementById("pourcentage").textContent = progression + "%";
+  }
+}, 50);
 
 // --- RACCOURCI DE TRAVAIL (pour coder plus vite) ---
 // Ajoute # et l'id d'un écran à la fin de l'adresse pour l'ouvrir directement,

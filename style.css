@@ -36,8 +36,8 @@
 }
 
 .miss-minutes {
-  width: calc(42 * var(--h));
-  height: calc(30 * var(--h));
+  width: calc(56 * var(--h));
+  height: calc(40 * var(--h));
 }
 
 #miss-canvas {
@@ -48,7 +48,7 @@
 }
 
 .fleche {
-  height: calc(6 * var(--h));
+  height: calc(5 * var(--h));
   image-rendering: pixelated;
   filter: drop-shadow(0 0 6px var(--ambre));
 }
@@ -68,24 +68,24 @@ p {
 #signin h1 {
   background: url("assets/Bulle_Howdy_SignIn.png") no-repeat;
   background-size: 100% 100%;
-  height: calc(22 * var(--h));
+  height: calc(18 * var(--h));
   image-rendering: pixelated;
   filter: drop-shadow(0 0 6px var(--ambre));
   box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-bottom: calc(4 * var(--h));
+  padding-bottom: calc(3.3 * var(--h));
   color: var(--fond);
   text-shadow: none;
-  font-size: calc(16 * var(--h));
-  width: calc(61 * var(--h));
+  font-size: calc(13 * var(--h));
+  width: calc(50 * var(--h));
   text-align: center;
 }
 
 #signin button {
-  width: calc(62 * var(--h));
-  height: calc(12 * var(--h));
+  width: calc(50 * var(--h));
+  height: calc(11 * var(--h));
   font-size: calc(4.5 * var(--h));
   border: 3px solid var(--ambre);
   box-shadow: 0 0 6px var(--ambre);
@@ -96,7 +96,12 @@ p {
 }
 
 #signin p {
-  font-size: calc(2.5 * var(--h));
+  font-size: calc(3 * var(--h));
+}
+
+/* éléments un peu plus serrés que sur les autres écrans, comme dans la série */
+#signin.active {
+  gap: calc(2 * var(--h));
 }
 
 #login input {
@@ -282,6 +287,24 @@ body {
 
 #btn-reset {
   left: calc(8 * var(--h));
+}
+
+.barre-fond {
+  width: calc(100 * var(--h));
+  height: calc(8 * var(--h));
+  border: 3px solid var(--ambre);
+  box-shadow: 0 0 6px var(--ambre);
+  padding: calc(1 * var(--h));
+}
+
+#barre-remplie {
+  width: 0%;
+  height: 100%;
+  background-color: var(--ambre);
+}
+
+#pourcentage {
+  font-size: calc(5 * var(--h));
 }
 
 @keyframes ok-valide {
