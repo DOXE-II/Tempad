@@ -119,8 +119,27 @@ p {
 }
 
 .logo {
+  position: relative; /* les deux couches se superposent dans ce cadre */
   height: calc(18 * var(--h));
-  filter: drop-shadow(0 0 6px var(--ambre));
+  aspect-ratio: 619 / 290; /* proportion du logo recadré */
+}
+
+.logo img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* partie foncée : un halo léger */
+.logo-fonce {
+  filter: drop-shadow(0 0 3px #9c441c);
+}
+
+/* partie claire : un halo fort, qui déborde sur la partie foncée comme dans la série */
+.logo-clair {
+  filter: drop-shadow(0 0 2px var(--ambre)) drop-shadow(0 0 8px var(--ambre));
 }
 
 #ok-btn {
@@ -209,7 +228,7 @@ body {
   font-size: calc(3 * var(--h));
 }
 
-#timeline-canvas {
+#timeline-canvas, #alerte-canvas {
   /* le graphique occupe presque tout l'écran, comme sur le TemPad de la série */
   width: min(86vw, calc(180 * var(--h)));
   aspect-ratio: 800 / 300; /* même proportion que la résolution du canvas : pas de déformation */
@@ -232,10 +251,16 @@ body {
 }
 
 /* bouton de retour discret, en bas à droite */
-#timeline .nav-btn {
+#timeline .nav-btn, #alerte .nav-btn {
   position: absolute;
   bottom: calc(6 * var(--h));
   right: calc(8 * var(--h));
+}
+
+#btn-reset {
+  position: absolute;
+  bottom: calc(6 * var(--h));
+  left: calc(8 * var(--h));
 }
 
 @keyframes ok-valide {

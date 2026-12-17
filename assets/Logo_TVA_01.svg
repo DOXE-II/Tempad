@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_2" data-name="Calque 2" xmlns="http://www.w3.org/2000/svg" viewBox="110 160 619 290">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #f49521;
+      }
+    </style>
+  </defs>
+  <polygon class="cls-1" points="113.43 162.52 420.94 162.52 498.19 290.14 421.29 447.29 283.62 166.28 283.62 447.29 195.51 447.29 195.51 166.89 113.43 275.65 113.43 162.52"/>
+  <polygon class="cls-1" points="512.2 311.7 586.4 162.52 725.8 447.29 588.51 447.29 512.2 311.7"/>
+</svg>

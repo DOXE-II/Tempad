@@ -38,7 +38,11 @@
     </section>
 
     <section id="login" class="screen">
-      <img src="assets/Logo_TVA.png" class="logo" alt="Logo TVA" />
+      <!-- logo en deux couches : la partie foncée dessous, la partie claire (et son halo) dessus -->
+      <div class="logo">
+        <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
+        <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+      </div>
       <p>AGENT ID:</p>
       <input type="text" id="agent-id" />
       <p>PASSWORD:</p>
@@ -111,7 +115,8 @@
     </section>
 
     <section id="alerte" class="screen">
-      <h2>REDLINE IMMINENT</h2>
+      <canvas id="alerte-canvas" width="800" height="300"></canvas>
+      <button id="btn-reset">RESET</button>
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 
