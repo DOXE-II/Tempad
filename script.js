@@ -8,7 +8,7 @@ boutons.forEach(function (bouton) {
 
       ecranActuel.classList.remove("active");
       ecranCible.classList.add("active");
-    }, 800);
+    }, 150); // court délai : juste le temps de voir le bouton réagir
   });
 });
 
@@ -183,8 +183,8 @@ function dessinerTimeline() {
 }
 
 setInterval(function () {
-  decalage = decalage + 0.05;
-  croissance = croissance + 0.5;
+  decalage = decalage + 0.01;
+  croissance = croissance + 0.4;
   if (
     croissance > 130 &&
     document.getElementById("timeline").classList.contains("active")
@@ -197,3 +197,16 @@ setInterval(function () {
 
   dessinerTimeline();
 }, 30);
+
+// --- RACCOURCI DE TRAVAIL (pour coder plus vite) ---
+// Ajoute # et l'id d'un écran à la fin de l'adresse pour l'ouvrir directement,
+// par exemple http://localhost:5500/#timeline
+// Live Server garde ce # quand il recharge la page : tu restes sur ton écran à chaque Ctrl+S.
+// Sans #, le TemPad démarre normalement par l'écran POWER.
+if (location.hash !== "") {
+  const ecranDirect = document.getElementById(location.hash.slice(1));
+  if (ecranDirect) {
+    document.querySelector(".screen.active").classList.remove("active");
+    ecranDirect.classList.add("active");
+  }
+}
