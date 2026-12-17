@@ -104,6 +104,8 @@ const runBouton = document.getElementById("btn-run");
 
 runBouton.addEventListener("click", function () {
   if (programmeChoisi !== "") {
+    croissance = 70;
+    document.getElementById("etat-timeline").textContent = "TIMELINE STABLE";
     const ecranActuel = document.querySelector(".screen.active");
     const ecranProgramme = document.getElementById(
       programmeChoisi.toLowerCase(),
@@ -148,7 +150,7 @@ okBouton.addEventListener("click", function () {
 const timelineCanvas = document.getElementById("timeline-canvas");
 const crayon = timelineCanvas.getContext("2d");
 let decalage = 0;
-let croissance = 120;
+let croissance = 70;
 function dessinerBranche(depart, sens, ecart) {
   const yDepart = 150 + Math.sin(depart / 100 + decalage) * 20;
   crayon.strokeStyle = "#f99519";
@@ -183,8 +185,14 @@ function dessinerTimeline() {
 setInterval(function () {
   decalage = decalage + 0.05;
   croissance = croissance + 0.5;
-  if (croissance > 130) {
+  if (
+    croissance > 130 &&
+    document.getElementById("timeline").classList.contains("active")
+  ) {
     document.getElementById("etat-timeline").textContent = "BRANCH DETECTED";
+    document.getElementById("timeline").classList.remove("active");
+    document.getElementById("alerte").classList.add("active");
+    croissance = 70;
   }
 
   dessinerTimeline();
