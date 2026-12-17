@@ -3,7 +3,10 @@
 // On mesure donc nous-mêmes 1 % de la hauteur visible, et on la donne au CSS (variable --h),
 // au chargement et à chaque changement de taille ou d'orientation.
 function mesurerHauteur() {
-  document.documentElement.style.setProperty("--h", window.innerHeight / 100 + "px");
+  document.documentElement.style.setProperty(
+    "--h",
+    window.innerHeight / 100 + "px",
+  );
 }
 mesurerHauteur();
 window.addEventListener("resize", mesurerHauteur);
@@ -97,7 +100,7 @@ setInterval(function () {
     bras = "Down";
   } else {
     bras = "Up";
-  };
+  }
 
   dessinerMiss("assets/Miss_Minutes_Hello_" + bras + "_0" + regard + ".svg");
 }, 500);
@@ -120,9 +123,10 @@ runBouton.addEventListener("click", function () {
   if (programmeChoisi !== "") {
     croissance = 70;
     document.getElementById("etat-timeline").textContent = "TIMELINE RESET";
-    setTimeout(function (){
+    (setTimeout(function () {
       document.getElementById("etat-timline").textContent = "TIMELINE STABLE";
-    }),2000;
+    }),
+      2000);
     brancheDetectee = false;
     const ecranActuel = document.querySelector(".screen.active");
     const ecranProgramme = document.getElementById(
@@ -206,17 +210,17 @@ setInterval(function () {
   croissance = croissance + 0.4;
   if (
     croissance > 130 &&
-    document.getElementById("timeline").classList.contains("active") && brancheDetectee === false
+    document.getElementById("timeline").classList.contains("active") &&
+    brancheDetectee === false
   ) {
     brancheDetectee = true;
     document.getElementById("etat-timeline").textContent = "BRANCH DETECTED";
-    setTimeout(function (){
+    setTimeout(function () {
       document.getElementById("timeline").classList.remove("active");
       document.getElementById("alerte").classList.add("active");
       croissance = 70;
       unites = 1.0; // chaque alerte repart de 1.00
-    },1500);
-      
+    }, 1500);
   }
 
   dessinerTimeline();
@@ -229,55 +233,110 @@ let unites = 1.0; // le compteur UNITS, qui monte
 let defilement = 0; // position du texte REDLINE IMMINENT, qui défile
 
 function dessinerAlerte() {
-  crayon2.clearRect(0, 0, 800, 300);
+  crayon2.clearRect(0, 0, 800, 360);
 
-  // 1. la grille : des lignes verticales, puis horizontales, tous les 25 pixels
-  crayon2.strokeStyle = "rgba(249, 149, 25, 0.25)"; // ambre transparent
+  // 1. la grille : des lignes verticales, puis horizontales, tous les 16 pixels
+  crayon2.strokeStyle = "rgba(249, 149, 25, 0.2)"; // ambre transparent
   crayon2.lineWidth = 1;
-  for (let x = 0; x <= 800; x = x + 25) {
+  for (let x = 0; x <= 800; x = x + 16) {
     crayon2.beginPath();
-    crayon2.moveTo(x, 0);
-    crayon2.lineTo(x, 300);
+    crayon2.moveTo(x + 0.5, 0); // + 0.5 : la ligne tombe pile sur un pixel, elle reste nette
+    crayon2.lineTo(x + 0.5, 360);
     crayon2.stroke();
   }
-  for (let y = 0; y <= 300; y = y + 25) {
+  for (let y = 0; y <= 360; y = y + 16) {
     crayon2.beginPath();
-    crayon2.moveTo(0, y);
-    crayon2.lineTo(800, y);
+    crayon2.moveTo(0, y + 0.5);
+    crayon2.lineTo(800, y + 0.5);
     crayon2.stroke();
   }
 
-  // 2. le bandeau rouge, avec le texte qui défile
+  // les deux cadres
+  crayon2.strokeStyle = "#f99519";
+  crayon2.lineWidth = 2;
+  crayon2.strokeRect(4, 4, 792, 352);
+
+  // tout ce qui suit est décalé de 20 px vers la gauche, pour centrer le cadre du graphique
+  crayon2.save();
+  crayon2.translate(-20, 0);
+  crayon2.lineWidth = 3;
+  crayon2.strokeRect(60, 28, 720, 270);
+
+  // 2. le bandeau rouge, avec le texte qui défile (limité au cadre grâce à clip)
+  crayon2.save();
+  crayon2.beginPath();
+  crayon2.rect(60, 28, 720, 270);
+  crayon2.clip();
   crayon2.fillStyle = "#e8453c";
-  crayon2.fillRect(0, 20, 800, 30); // fillRect(x, y, largeur, hauteur) : un rectangle plein
-  crayon2.fillStyle = "#0c1220";
-  crayon2.font = "26px VT323";
-  crayon2.fillText("REDLINE IMMINENT      REDLINE IMMINENT      REDLINE IMMINENT", 800 - defilement, 44);
+  crayon2.font = "22px VT323";
+  crayon2.fillText(
+    "REDLINE IMMINENT      REDLINE IMMINENT      REDLINE IMMINENT",
+    780 - defilement,
+    52,
+  );
+  crayon2.fillRect(62, 58, 716, 10); // avant restore : sinon restore remet l'ancienne couleur (orange)
+  crayon2.restore();
 
   // 3. la timeline de l'individu : une ligne bleue qui monte doucement
   crayon2.strokeStyle = "#c8d4ff";
   crayon2.lineWidth = 3;
   crayon2.beginPath();
-  for (let x = 0; x <= 800; x = x + 10) {
-    crayon2.lineTo(x, 240 - x * 0.12 + Math.sin(x / 120) * 10);
+  for (let x = 60; x <= 780; x = x + 10) {
+    crayon2.lineTo(x, 230 - (x - 60) * 0.11 + Math.sin((x - 60) / 120) * 10);
   }
   crayon2.stroke();
 
   // 4. la branche orange, qui s'éloigne de plus en plus quand les UNITS montent
-  const yDepart = 240 - 420 * 0.12 + Math.sin(420 / 120) * 10;
+  const yDepart = 230 - (420 - 60) * 0.11 + Math.sin((420 - 60) / 120) * 10;
   crayon2.strokeStyle = "#f99519";
-  crayon2.lineWidth = 5;
+  crayon2.lineWidth = 6;
+  crayon2.save();
+  crayon2.beginPath();
+  crayon2.rect(60, 70, 720, 228); // la branche reste sous la barre rouge
+  crayon2.clip();
   crayon2.beginPath();
   crayon2.moveTo(420, yDepart);
-  crayon2.lineTo(420 + unites * 30, yDepart - unites * 45);
+  crayon2.lineTo(420 + (unites - 1) * 60, yDepart - (unites - 1) * 90); // part de zéro quand unites = 1
   crayon2.stroke();
+  crayon2.restore(); // enlève le clip
 
   // 5. le compteur UNITS, en haut à gauche
   crayon2.fillStyle = "#f99519";
   crayon2.font = "40px VT323";
-  crayon2.fillText(unites.toFixed(2), 30, 100); // toFixed(n) : n chiffres après la virgule
-  crayon2.font = "20px VT323";
-  crayon2.fillText("UNITS", 30, 122);
+  crayon2.shadowColor = "#f99519"; // la lueur : sa couleur
+  crayon2.shadowBlur = 12; // la lueur : la taille du flou
+  crayon2.fillText(unites.toFixed(2), 75, 110); // toFixed(n) : n chiffres après la virgule
+  crayon2.shadowBlur = 0; // on coupe la lueur : UNITS et la suite n'en ont pas
+  crayon2.font = "18px VT323";
+  crayon2.fillText("UNITS", 75, 130);
+
+  // 6. les petits textes et les graduations
+  crayon2.font = "14px VT323";
+  // bord droit
+  crayon2.fillText("02", 755, 90);
+  crayon2.fillText("03", 755, 110);
+  crayon2.fillText("04", 755, 130);
+  // graduations à gauche, sous la ligne
+  crayon2.fillText("80", 90, 252);
+  crayon2.fillText("60", 150, 246);
+  crayon2.fillText("40", 210, 240);
+  // graduations au centre, sous la branche
+  crayon2.fillText("20", 385, 215);
+  crayon2.fillText("00", 415, 215);
+  crayon2.fillText("20", 445, 215);
+  // graduations à droite, au-dessus de la ligne
+  crayon2.fillText("40", 640, 140);
+  crayon2.fillText("60", 690, 134);
+  crayon2.fillText("80", 740, 128);
+  // en bas, dans le cadre
+  crayon2.fillText("TIMELINE MAG: 03.55.8674.1122", 70, 278);
+  crayon2.fillText("TIMELINE SEGMENT: 616.432", 70, 292);
+  crayon2.fillText("906.20", 660, 278);
+  // sous le cadre
+  crayon2.fillText("04.12.1985", 60, 322);
+  crayon2.fillText("8021.199 // 1122.991", 60, 342);
+  crayon2.fillText("E:90.5Gc", 700, 322);
+  crayon2.restore(); // fin du décalage
 }
 
 setInterval(function () {

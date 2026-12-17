@@ -228,13 +228,23 @@ body {
   font-size: calc(3 * var(--h));
 }
 
-#timeline-canvas, #alerte-canvas {
+#timeline-canvas {
   /* le graphique occupe presque tout l'écran, comme sur le TemPad de la série */
   width: min(86vw, calc(180 * var(--h)));
   aspect-ratio: 800 / 300; /* même proportion que la résolution du canvas : pas de déformation */
   height: auto;
   border: 2px solid var(--ambre);
   box-shadow: 0 0 6px var(--ambre);
+}
+
+#alerte-canvas {
+  width: min(94vw, calc(208 * var(--h)));
+  aspect-ratio: 800 / 360;
+  height: auto;
+}
+
+#alerte.active ~ .cadre {
+  display: none;
 }
 
 #etat-timeline {
