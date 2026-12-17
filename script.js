@@ -111,9 +111,26 @@ runBouton.addEventListener("click", function () {
 
     ecranActuel.classList.remove("active");
     ecranProgramme.classList.add("active");
-  } else {
-    console.log("aucun programme");
+    } else {
+    const texteProgramme = document.getElementById("programme");
+    texteProgramme.classList.add("alerte");
+
+    setTimeout(function () {
+      texteProgramme.classList.remove("alerte");
+    }, 900);
   }
+});
+
+
+const cacheBouton = document.getElementById("btn-cache");
+cacheBouton.addEventListener("click", function () {
+  programmeChoisi = "";
+  const texteProgramme = document.getElementById("programme");
+  texteProgramme.textContent = "CACHE CLEARED";
+  setTimeout(function () {
+      texteProgramme.textContent = "SELECT PROGRAM";
+    }, 1000);
+  
 });
 
 const okBouton = document.getElementById("ok-btn");

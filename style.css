@@ -187,7 +187,8 @@ body {
   font-size: 7vh;
 }
 
-.liste p, .liste button {
+.liste p,
+.liste button {
   font-size: 6vh;
 }
 
@@ -232,4 +233,17 @@ body {
 
 .lampe {
   animation: clignote 1s;
+}
+
+@keyframes clignote {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+#programme.alerte {
+  animation: clignote 0.3s 3;
 }
