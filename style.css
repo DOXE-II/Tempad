@@ -206,6 +206,35 @@ body {
   font-size: 3vh;
 }
 
+#timeline-canvas {
+  /* le graphique occupe presque tout l'écran, comme sur le TemPad de la série */
+  width: min(86vw, 180vh);
+  aspect-ratio: 800 / 300; /* même proportion que la résolution du canvas : pas de déformation */
+  height: auto;
+  border: 2px solid var(--ambre);
+  box-shadow: 0 0 6px var(--ambre);
+}
+
+#etat-timeline {
+  font-size: 5vh;
+  margin: 0;
+  position: absolute; /* en bas à gauche, sous le graphique */
+  bottom: 6vh;
+  left: 8vh;
+}
+
+/* pas de titre sur l'écran de la série : on le cache */
+#timeline h2 {
+  display: none;
+}
+
+/* bouton de retour discret, en bas à droite */
+#timeline .nav-btn {
+  position: absolute;
+  bottom: 6vh;
+  right: 8vh;
+}
+
 @keyframes ok-valide {
   0% {
     color: var(--fond);

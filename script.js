@@ -111,7 +111,7 @@ runBouton.addEventListener("click", function () {
 
     ecranActuel.classList.remove("active");
     ecranProgramme.classList.add("active");
-    } else {
+  } else {
     const texteProgramme = document.getElementById("programme");
     texteProgramme.classList.add("alerte");
 
@@ -121,16 +121,14 @@ runBouton.addEventListener("click", function () {
   }
 });
 
-
 const cacheBouton = document.getElementById("btn-cache");
 cacheBouton.addEventListener("click", function () {
   programmeChoisi = "";
   const texteProgramme = document.getElementById("programme");
   texteProgramme.textContent = "CACHE CLEARED";
   setTimeout(function () {
-      texteProgramme.textContent = "SELECT PROGRAM";
-    }, 1000);
-  
+    texteProgramme.textContent = "SELECT PROGRAM";
+  }, 1000);
 });
 
 const okBouton = document.getElementById("ok-btn");
@@ -146,3 +144,38 @@ okBouton.addEventListener("click", function () {
     champId.value = "";
   }
 });
+
+const timelineCanvas = document.getElementById("timeline-canvas");
+const crayon = timelineCanvas.getContext("2d");
+let decalage = 0;
+function dessinerBranche (depart, sens) {
+  const yDepart = 150 + Math.sin(depart /100 + decalage) * 20;
+  crayon.strokeStyle = "#f99519";
+  crayon.lineWidth = 2;
+  crayon.beginPath();
+  crayon.moveTo (depart, yDepart);
+  crayon.quadraticCurveTo (depart + 60, yDepart, depart + 120, yDepart + sens * 70);
+  crayon.stroke();
+};
+function dessinerTimeline() {
+  crayon.clearRect(0,0,800,300);
+  crayon.strokeStyle = "#c8d4ff";
+  crayon.lineWidth = 3;
+  crayon.beginPath();
+  for (let x = 0; x <= 800; x = x + 10) {
+    const y = 150 + Math.sin(x /100 + decalage) * 20;
+    crayon.lineTo(x, y);
+  }
+  crayon.stroke();
+  dessinerBranche(150, -1);
+  dessinerBranche(300, 1);
+  dessinerBranche(450, -1);
+  dessinerBranche(600, 1);
+  
+  
+};
+
+  setInterval(function () {
+    decalage = decalage + 0.05;
+    dessinerTimeline();
+  },30);
