@@ -31,7 +31,7 @@
   left: 15px;
   bottom: 15px;
   border: 3px solid var(--ambre);
-  border-radius: 30px;
+  border-radius: 0; /* coins droits, comme l'écran du TemPad dans la série */
   box-shadow: 0 0 6px var(--ambre);
 }
 
@@ -185,21 +185,117 @@ body {
   );
 }
 
+/* ACTION LIST : recalé sur references/serie/14_Tempad_ActionList_01.png */
 #actionlist {
   flex-direction: row;
+  justify-content: flex-start; /* calé à gauche, la marge de gauche garde la place des 5 petites icônes */
+  align-items: flex-start; /* icônes et liste partent du haut, comme dans la série */
   gap: calc(10 * var(--h));
+  padding-top: calc(10 * var(--h));
+  padding-left: calc(9 * var(--h));
+  box-sizing: border-box;
+  letter-spacing: 0.25em; /* lettres plus espacées : la police de la série est plus large */
+  position: relative;
+  z-index: 0; /* pour que la grille (::before) passe sous le texte */
+}
+
+/* la grille de fond, à l'intérieur du grand cadre */
+#actionlist::before {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(249, 149, 25, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249, 149, 25, 0.2) 1px, transparent 1px);
+  background-size: calc(5.6 * var(--h)) calc(5.6 * var(--h));
 }
 
 .icones {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: calc(5 * var(--h));
+  column-gap: calc(10 * var(--h));
+  row-gap: calc(4 * var(--h));
 }
 
+/* une icône = le dessin en haut, le nom en dessous */
 .icone {
-  width: calc(18 * var(--h));
-  height: calc(18 * var(--h));
-  font-size: calc(3 * var(--h));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(1 * var(--h));
+  width: calc(36 * var(--h));
+  height: calc(37 * var(--h));
+  padding: 0;
+  border: none;
+  font-size: calc(5 * var(--h));
+  letter-spacing: inherit;
+  white-space: nowrap; /* le nom tient toujours sur une ligne */
+}
+
+/* place réservée pour les icônes que tu vas dessiner */
+.case-icone {
+  width: calc(20 * var(--h));
+  height: calc(28 * var(--h));
+  border: 2px dashed rgba(249, 149, 25, 0.35);
+}
+
+.icone-img {
+  height: calc(29 * var(--h));
+  filter: drop-shadow(0 0 4px var(--ambre));
+}
+
+/* le logo TVA dans un rectangle, collé au coin bas-droit du cadre (15px comme .cadre) */
+.logo-action {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  height: calc(15 * var(--h));
+  padding: calc(2.5 * var(--h)) calc(4 * var(--h));
+  border: 2px solid var(--ambre);
+  background: var(--fond); /* cache la grille dans le rectangle */
+}
+
+/* les images du logo restent dans le rectangle, à l'intérieur du padding */
+.logo-action img {
+  top: calc(2.5 * var(--h));
+  left: calc(4 * var(--h));
+  width: calc(100% - 8 * var(--h));
+  height: calc(100% - 5 * var(--h));
+}
+
+/* dans la série, ce logo est mat : pas de halo */
+.logo-action .logo-clair {
+  filter: none;
+  opacity: 0.85;
+}
+
+#actionlist .liste {
+  gap: 0;
+  margin-top: calc(5 * var(--h));
+  /* étire les lettres en largeur : la police de la série est plus large que VT323 */
+  transform: scaleX(1.25);
+  transform-origin: left top;
+}
+
+#actionlist .liste h2,
+#actionlist .liste p,
+#actionlist .liste button {
+  font-size: calc(8.5 * var(--h));
+  line-height: 1.3;
+  letter-spacing: inherit;
+}
+
+/* SELECT PROGRAM aussi fort que le titre */
+#programme {
+  font-weight: bold;
+}
+
+/* les 3 actions : alignées sur le titre, moins lumineuses */
+#actionlist .liste button {
+  opacity: 0.75;
+  text-shadow: 0 0 4px var(--ambre);
 }
 
 .liste {
@@ -227,10 +323,11 @@ body {
 
 .statut {
   position: absolute;
-  bottom: calc(7 * var(--h));
-  left: calc(8 * var(--h));
+  bottom: calc(3.5 * var(--h)); /* juste au-dessus du cadre, comme dans la série */
+  left: calc(5 * var(--h));
   margin: 0;
-  font-size: calc(3 * var(--h));
+  font-size: calc(5.5 * var(--h));
+  white-space: pre; /* garde les espaces entre la date et les coordonnées */
 }
 
 #timeline-canvas {
@@ -301,6 +398,10 @@ body {
   width: 0%;
   height: 100%;
   background-color: var(--ambre);
+}
+
+.fiche {
+  font-size: calc(5 * var(--h));
 }
 
 #pourcentage {

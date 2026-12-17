@@ -389,6 +389,16 @@ setInterval(function () {
   if (document.getElementById("scanner").classList.contains("active")) {
     if (progression < 100) {
       progression = progression + 1;
+      // arrivé à 100 : on laisse voir la barre pleine 0,8 s, puis on passe à l'écran OBJET
+      if (progression === 100) {
+        setTimeout(function () {
+          // seulement si on est toujours sur le scanner (pas parti avec BACK entre-temps)
+          if (document.getElementById("scanner").classList.contains("active")) {
+            document.getElementById("scanner").classList.remove("active");
+            document.getElementById("objet").classList.add("active");
+          }
+        }, 800);
+      }
     }
     document.getElementById("barre-remplie").style.width = progression + "%";
     document.getElementById("pourcentage").textContent = progression + "%";

@@ -51,16 +51,24 @@
     </section>
 
     <section id="actionlist" class="screen">
+      <!-- chaque icône : le dessin au-dessus, le nom en dessous.
+           span.case-icone = place réservée en attendant tes SVG (remplace-le par un <img class="icone-img">) -->
       <div class="icones">
-        <button class="icone nav-btn" data-target="timedoor">TIMEDOOR</button>
-        <button class="icone nav-btn" data-target="support">
-          MISS MINUTES
+        <button class="icone nav-btn" data-target="timedoor">
+          <span class="case-icone"></span>TIMEDOOR
         </button>
-        <button class="icone nav-btn" data-target="settings">SETTINGS</button>
-        <button class="icone nav-btn" data-target="directory">DIRECTORY</button>
+        <button class="icone nav-btn" data-target="support">
+          <img src="assets/Miss_Minutes_Hello_Up_01.svg" class="icone-img" alt="" />MISS MINUTES
+        </button>
+        <button class="icone nav-btn" data-target="settings">
+          <span class="case-icone"></span>SETTINGS
+        </button>
+        <button class="icone nav-btn" data-target="directory">
+          <span class="case-icone"></span>DIRECTORY
+        </button>
       </div>
       <div class="liste">
-        <h2>ACTION LIST ////</h2>
+        <h2>ACTION LIST////</h2>
         <p id="programme">SELECT PROGRAM</p>
         <button id="btn-options" class="nav-btn" data-target="options">
           1.OPTIONS
@@ -68,7 +76,11 @@
         <button id="btn-run">2.RUN PROGRAM</button>
         <button id="btn-cache">3.CLEAR CACHE</button>
       </div>
-      <p class="statut">04.12.1985 8232.467 // 9751.202</p>
+      <div class="logo logo-action">
+        <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
+        <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+      </div>
+      <p class="statut">04.12.1985    8232.467 // 9751.202</p>
     </section>
     <section id="options" class="screen">
       <div class="liste">
@@ -103,6 +115,14 @@
         <div id="barre-remplie"></div>
       </div>
       <p id="pourcentage">0%</p>
+      <button class="nav-btn" data-target="actionlist">BACK</button>
+    </section>
+
+    <section class="screen" id="objet">
+      <h2>OBJECT ANALYZED</h2>
+      <p class="fiche">TIME SIGNATURE: 1985.12.04</p>
+      <p class="fiche">TEMPORAL ORIGIN: UNKNOWN</p>
+      <p class="fiche">THREAT LEVEL: LOW</p>
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 
