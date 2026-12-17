@@ -231,6 +231,11 @@ const alerteCanvas = document.getElementById("alerte-canvas");
 const crayon2 = alerteCanvas.getContext("2d");
 let unites = 1.0; // le compteur UNITS, qui monte
 let defilement = 0; // position du texte REDLINE IMMINENT, qui défile
+// les deux couches du logo TVA (tes SVG), chargées une fois pour être dessinées dans le canvas
+const logoFonce = new Image();
+logoFonce.src = "assets/Logo_TVA_02.svg";
+const logoClair = new Image();
+logoClair.src = "assets/Logo_TVA_01.svg";
 
 function dessinerAlerte() {
   crayon2.clearRect(0, 0, 800, 360);
@@ -274,7 +279,10 @@ function dessinerAlerte() {
     780 - defilement,
     52,
   );
-  crayon2.fillRect(62, 58, 716, 10); // avant restore : sinon restore remet l'ancienne couleur (orange)
+  // la barre clignote : % donne le reste d'une division (ex. 5 % 2 = 1), donc ici 0 ou 1 en alternance
+  if (Math.floor(defilement / 20) % 2 === 0) {
+    crayon2.fillRect(62, 58, 716, 10); // avant restore : sinon restore remet l'ancienne couleur (orange)
+  }
   crayon2.restore();
 
   // 3. la timeline de l'individu : une ligne bleue qui monte doucement
@@ -296,12 +304,12 @@ function dessinerAlerte() {
   crayon2.clip();
   crayon2.beginPath();
   crayon2.moveTo(420, yDepart);
-  crayon2.lineTo(420 + (unites - 1) * 60, yDepart - (unites - 1) * 90); // part de zéro quand unites = 1
+  crayon2.lineTo(420 + (unites - 1) * 100, yDepart - (unites - 1) * 140); // part de zéro quand unites = 1
   crayon2.stroke();
   crayon2.restore(); // enlève le clip
 
   // 5. le compteur UNITS, en haut à gauche
-  crayon2.fillStyle = "#f99519";
+  crayon2.fillStyle = "#ffe2b0"; // crème : dans la série, le chiffre est plus clair que l'ambre
   crayon2.font = "40px VT323";
   crayon2.shadowColor = "#f99519"; // la lueur : sa couleur
   crayon2.shadowBlur = 12; // la lueur : la taille du flou
@@ -311,6 +319,7 @@ function dessinerAlerte() {
   crayon2.fillText("UNITS", 75, 130);
 
   // 6. les petits textes et les graduations
+  crayon2.fillStyle = "#f99519"; // on revient à l'ambre
   crayon2.font = "14px VT323";
   // bord droit
   crayon2.fillText("02", 755, 90);
@@ -324,18 +333,29 @@ function dessinerAlerte() {
   crayon2.fillText("20", 385, 215);
   crayon2.fillText("00", 415, 215);
   crayon2.fillText("20", 445, 215);
-  // graduations à droite, au-dessus de la ligne
-  crayon2.fillText("40", 640, 140);
-  crayon2.fillText("60", 690, 134);
-  crayon2.fillText("80", 740, 128);
-  // en bas, dans le cadre
-  crayon2.fillText("TIMELINE MAG: 03.55.8674.1122", 70, 278);
-  crayon2.fillText("TIMELINE SEGMENT: 616.432", 70, 292);
-  crayon2.fillText("906.20", 660, 278);
+  // graduations à droite, juste sous la ligne (la ligne passe vers y = 156, 152, 149)
+  crayon2.fillText("40", 640, 174);
+  crayon2.fillText("60", 690, 170);
+  crayon2.fillText("80", 740, 167);
   // sous le cadre
   crayon2.fillText("04.12.1985", 60, 322);
-  crayon2.fillText("8021.199 // 1122.991", 60, 342);
+  crayon2.fillText("8021.199 // 1122.991", 140, 322); // sur la même ligne que la date
   crayon2.fillText("E:90.5Gc", 700, 322);
+  // en bas, dans le cadre : gris-bleu clair, comme dans la série
+  crayon2.fillStyle = "#c8d4ff";
+  crayon2.fillText("TIMELINE MAG: 03.55.8674.1122", 70, 278);
+  crayon2.fillText("TIMELINE SEGMENT: 616.432", 70, 292);
+  crayon2.fillText("906.20 ..", 640, 284);
+
+  // 7. le logo TVA, à cheval sur le coin bas-droit du cadre
+  crayon2.clearRect(706, 262, 84, 44); // efface le coin du cadre et la grille derrière le logo
+  crayon2.shadowColor = "#9c441c";
+  crayon2.shadowBlur = 2;
+  crayon2.drawImage(logoFonce, 712, 268, 72, 34); // 72 / 34 : la proportion du logo (619 / 290)
+  crayon2.shadowColor = "#f99519";
+  crayon2.shadowBlur = 4;
+  crayon2.drawImage(logoClair, 712, 268, 72, 34);
+  crayon2.shadowBlur = 0;
   crayon2.restore(); // fin du décalage
 }
 

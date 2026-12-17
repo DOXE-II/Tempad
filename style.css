@@ -261,15 +261,26 @@ body {
 }
 
 /* bouton de retour discret, en bas à droite */
-#timeline .nav-btn, #alerte .nav-btn {
+#timeline .nav-btn {
   position: absolute;
   bottom: calc(6 * var(--h));
   right: calc(8 * var(--h));
 }
 
+/* écran alerte : RESET et BACK en haut, comme des onglets posés sur le cadre */
+#alerte .nav-btn,
 #btn-reset {
   position: absolute;
-  bottom: calc(6 * var(--h));
+  top: calc(1 * var(--h));
+  font-size: calc(4 * var(--h));
+  background: var(--fond); /* cache le trait du cadre derrière le bouton */
+}
+
+#alerte .nav-btn {
+  right: calc(8 * var(--h));
+}
+
+#btn-reset {
   left: calc(8 * var(--h));
 }
 
