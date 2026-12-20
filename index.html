@@ -11,8 +11,8 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <!-- Filtre de pixelisation : imite la basse résolution d'un vieil écran.
-         Taille des pixels N : feComposite width/height = N, feFlood x/y et radius = N/2 -->
+    <!------ Filtre pixelisation --------
+         Taille pixels N : feComposite width/height = N, feFlood x/y et radius = N/2 -->
     <svg width="0" height="0" style="position: absolute">
       <filter id="pixel" x="0" y="0">
         <feFlood x="1" y="1" width="1" height="1" />
@@ -38,16 +38,19 @@
     </section>
 
     <section id="login" class="screen">
-      <!-- logo en deux couches : la partie foncée dessous, la partie claire (et son halo) dessus -->
-      <div class="logo">
-        <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
-        <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+      <div class="formulaire">
+        <!-- logo en deux couches : la partie foncée dessous, la partie claire (et son halo) dessus -->
+        <div class="logo">
+          <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
+          <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+        </div>
+        <p>AGENT ID:</p>
+        <input type="text" id="agent-id" readonly autocomplete="off" />
+        <p>PASSWORD:</p>
+        <input type="password" id="password" readonly autocomplete="off" />
+        <button id="ok-btn">OK</button>
       </div>
-      <p>AGENT ID:</p>
-      <input type="text" id="agent-id" />
-      <p>PASSWORD:</p>
-      <input type="password" id="password" />
-      <button id="ok-btn">OK</button>
+      <div id="clavier"></div>
     </section>
 
     <section id="actionlist" class="screen">
@@ -58,7 +61,11 @@
           <span class="case-icone"></span>TIMEDOOR
         </button>
         <button class="icone nav-btn" data-target="support">
-          <img src="assets/Miss_Minutes_Hello_Up_01.svg" class="icone-img" alt="" />MISS MINUTES
+          <img
+            src="assets/Miss_Minutes_Hello_Up_01.svg"
+            class="icone-img"
+            alt=""
+          />MISS MINUTES
         </button>
         <button class="icone nav-btn" data-target="settings">
           <span class="case-icone"></span>SETTINGS
@@ -68,7 +75,7 @@
         </button>
       </div>
       <div class="liste">
-        <h2>ACTION LIST////</h2>
+        <h2>ACTION LIST<span class="barres">////</span></h2>
         <p id="programme">SELECT PROGRAM</p>
         <button id="btn-options" class="nav-btn" data-target="options">
           1.OPTIONS
@@ -88,7 +95,7 @@
         <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
         <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
       </div>
-      <p class="statut">04.12.1985    8232.467 // 9751.202</p>
+      <p class="statut">04.12.1985 8232.467 // 9751.202</p>
     </section>
     <section id="options" class="screen">
       <div class="liste">
@@ -147,7 +154,7 @@
     </section>
 
     <section id="alerte" class="screen">
-      <canvas id="alerte-canvas" width="800" height="360"></canvas>
+      <canvas id="alerte-canvas" width="792" height="384"></canvas>
       <button id="btn-reset">RESET</button>
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>

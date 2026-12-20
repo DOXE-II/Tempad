@@ -32,7 +32,8 @@ const bootBouton = document.getElementById("boot-btn");
 
 bootBouton.addEventListener("click", function () {
   document.documentElement.requestFullscreen().then(function () {
-    screen.orientation.lock("landscape");
+    // sur PC, le verrouillage n'existe pas : catch évite l'erreur rouge dans la console
+    screen.orientation.lock("landscape").catch(function () {});
 
     const ecranBoot = document.getElementById("boot");
     const ecranSignIn = document.getElementById("signin");
@@ -112,7 +113,7 @@ choix.forEach(function (bouton) {
   bouton.addEventListener("click", function () {
     programmeChoisi = bouton.dataset.programme;
     document.getElementById("programme").textContent =
-      "PROGRAM : " + programmeChoisi;
+      "PROG: " + programmeChoisi; // court : tient dans la grille (1 lettre = 1 case, 15 cases max)
   });
 });
 
@@ -154,6 +155,61 @@ cacheBouton.addEventListener("click", function () {
     texteProgramme.textContent = "SELECT PROGRAM";
   }, 1000);
 });
+
+// --- LOGIN : l'agent "tape" son ID ---
+// on clique d'abord sur un champ, puis n'importe quelle touche y écrit la lettre suivante
+let champActif = null; // le champ choisi (aucun au départ)
+const champsLogin = [document.getElementById("agent-id"), document.getElementById("password")];
+
+champsLogin.forEach(function (champ) {
+  champ.addEventListener("click", function () {
+    champsLogin.forEach(function (autre) {
+      autre.classList.remove("actif");
+    });
+    champ.classList.add("actif"); // le champ choisi s'allume
+    champActif = champ;
+  });
+});
+
+function taperLettre() {
+  if (champActif === null) {
+    return; // aucun champ choisi : rien ne s'écrit
+  }
+  // AGENT ID reçoit CANTINA, PASSWORD reçoit 6 caractères affichés en points
+  const texte = champActif.id === "agent-id" ? "CANTINA" : "******";
+  // slice(0, n) = les n premières lettres : "CANTINA".slice(0, 3) donne "CAN"
+  champActif.value = texte.slice(0, champActif.value.length + 1);
+}
+
+// sur PC : les touches du vrai clavier tapent aussi (seulement sur l'écran login)
+document.addEventListener("keydown", function (evenement) {
+  if (!document.getElementById("login").classList.contains("active")) {
+    return; // pas sur le login : on ne fait rien
+  }
+  if (evenement.key === "Enter") {
+    evenement.preventDefault();
+    document.getElementById("ok-btn").click(); // Entrée = appuyer sur OK
+  } else if (evenement.key.length === 1 && !evenement.ctrlKey) {
+    // key.length === 1 : une lettre ou un chiffre, pas F5, Shift ou F12
+    taperLettre();
+  }
+});
+
+const clavier = document.getElementById("clavier");
+// les 3 rangées d'un clavier suisse QWERTZ
+const rangees = ["QWERTZUIOP", "ASDFGHJKL", "YXCVBNM"];
+for (let r = 0; r < rangees.length; r++) {
+  const rangee = document.createElement("div");
+  rangee.className = "rangee";
+  for (let i = 0; i < rangees[r].length; i++) {
+    const touche = document.createElement("button");
+    touche.className = "touche";
+    touche.textContent = rangees[r][i];
+    touche.addEventListener("click", taperLettre);
+    rangee.appendChild(touche);
+  }
+  clavier.appendChild(rangee);
+}
 
 const okBouton = document.getElementById("ok-btn");
 okBouton.addEventListener("click", function () {
@@ -244,134 +300,173 @@ for (let i = 1; i <= 5; i++) {
   miniIcones.push(img);
 }
 
-function dessinerAlerte() {
-  crayon2.clearRect(0, 0, 800, 360);
+// la grille de la série : 33 cases en largeur × 16 en hauteur (comptées par Damien).
+// Le canvas fait 384 px de haut, donc une case = 24 px de haut.
+// Sa largeur suit le format du téléphone : les cases sont un peu plus larges que hautes (CASE_L).
+// Toutes les positions s'écrivent en cases : x en CASE_L, y en CASE.
+// 3 * CASE_L = au début de la 4e colonne (on compte à partir de 0).
+const CASE = 24;
+let CASE_L = 24;
 
-  // 1. la grille : des lignes verticales, puis horizontales, tous les 16 pixels
+function dessinerAlerte() {
+  // le canvas prend le format de l'écran (moins 15px de marge de chaque côté)
+  const largeurVoulue = Math.round(
+    (16 * CASE * (innerWidth - 30)) / (innerHeight - 30),
+  );
+  if (alerteCanvas.width !== largeurVoulue) {
+    alerteCanvas.width = largeurVoulue; // seulement si le format a changé (rotation, redimensionnement)
+  }
+  CASE_L = alerteCanvas.width / 33;
+
+  crayon2.clearRect(0, 0, alerteCanvas.width, alerteCanvas.height);
+  crayon2.textBaseline = "middle"; // le y d'un texte = le milieu de la ligne : y = 4.5 * CASE centre le texte dans la ligne 4
+
+  // 1. la grille : une ligne à chaque case
   crayon2.strokeStyle = "rgba(249, 149, 25, 0.2)"; // ambre transparent
   crayon2.lineWidth = 1;
-  for (let x = 0; x <= 800; x = x + 16) {
+  for (let c = 0; c <= 33; c++) {
+    const x = Math.round(c * CASE_L);
     crayon2.beginPath();
     crayon2.moveTo(x + 0.5, 0); // + 0.5 : la ligne tombe pile sur un pixel, elle reste nette
-    crayon2.lineTo(x + 0.5, 360);
+    crayon2.lineTo(x + 0.5, 16 * CASE);
     crayon2.stroke();
   }
-  for (let y = 0; y <= 360; y = y + 16) {
+  for (let y = 0; y <= 16 * CASE; y = y + CASE) {
     crayon2.beginPath();
     crayon2.moveTo(0, y + 0.5);
-    crayon2.lineTo(800, y + 0.5);
+    crayon2.lineTo(33 * CASE_L, y + 0.5);
     crayon2.stroke();
   }
 
-  // les deux cadres
+  // les deux cadres : l'extérieur sur le bord du canvas,
+  // celui du graphique de la colonne 3 à la colonne 32, et de la ligne 1 à la ligne 14
   crayon2.strokeStyle = "#f99519";
   crayon2.lineWidth = 2;
-  crayon2.strokeRect(4, 4, 792, 352);
-
-  // tout ce qui suit est décalé de 20 px vers la gauche, pour centrer le cadre du graphique
-  crayon2.save();
-  crayon2.translate(-20, 0);
+  crayon2.strokeRect(1, 1, 33 * CASE_L - 2, 16 * CASE - 2);
   crayon2.lineWidth = 3;
-  crayon2.strokeRect(60, 28, 720, 270);
+  crayon2.strokeRect(3 * CASE_L, 1 * CASE, 29 * CASE_L, 13 * CASE);
 
   // 2. le bandeau rouge, avec le texte qui défile (limité au cadre grâce à clip)
   crayon2.save();
   crayon2.beginPath();
-  crayon2.rect(60, 28, 720, 270);
+  crayon2.rect(3 * CASE_L, 1 * CASE, 29 * CASE_L, 13 * CASE);
   crayon2.clip();
   crayon2.fillStyle = "#e8453c";
-  crayon2.font = "22px VT323";
+  crayon2.font = "34px VT323";
+  crayon2.letterSpacing = "4px"; // espace en plus entre les lettres : environ 3/4 de case par lettre, comme dans la série
   crayon2.fillText(
     "REDLINE IMMINENT      REDLINE IMMINENT      REDLINE IMMINENT",
-    780 - defilement,
-    52,
+    32 * CASE_L - defilement, // part du bord droit du cadre
+    2 * CASE, // centré sur la ligne de grille 2
   );
   // la barre clignote : % donne le reste d'une division (ex. 5 % 2 = 1), donc ici 0 ou 1 en alternance
+  // elle occupe la demi-case sous le texte (de 2.5 à 3 cases)
   if (Math.floor(defilement / 20) % 2 === 0) {
-    crayon2.fillRect(62, 58, 716, 10); // avant restore : sinon restore remet l'ancienne couleur (orange)
+    crayon2.fillRect(3 * CASE_L + 2, 2.5 * CASE, 29 * CASE_L - 4, 0.5 * CASE); // avant restore : sinon restore remet l'ancienne couleur (orange)
   }
   crayon2.restore();
 
-  // 3. la timeline de l'individu : une ligne bleue qui monte doucement
+  // 3. la timeline de l'individu : une ligne bleue presque plate, vers la ligne 10,
+  // avec une bosse vers la colonne 9.5 (Math.exp fait une bosse arrondie, qui retombe à plat de chaque côté)
   crayon2.strokeStyle = "#c8d4ff";
   crayon2.lineWidth = 3;
   crayon2.beginPath();
-  for (let x = 60; x <= 780; x = x + 10) {
-    crayon2.lineTo(x, 230 - (x - 60) * 0.11 + Math.sin((x - 60) / 120) * 10);
+  for (let x = 3 * CASE_L; x <= 32 * CASE_L; x = x + 8) {
+    crayon2.lineTo(
+      x,
+      9.95 * CASE -
+        1.15 * CASE * Math.exp(-(((x - 9.5 * CASE_L) / (5.5 * CASE_L)) ** 2)),
+    );
   }
   crayon2.stroke();
 
-  // 4. la branche orange, qui s'éloigne de plus en plus quand les UNITS montent
-  const yDepart = 230 - (420 - 60) * 0.11 + Math.sin((420 - 60) / 120) * 10;
+  // 4. la branche orange, qui part de la ligne bleue à la colonne 18 et s'éloigne quand les UNITS montent
+  const xDepart = 18 * CASE_L;
+  const yDepart =
+    9.95 * CASE -
+    1.15 * CASE * Math.exp(-(((xDepart - 9.5 * CASE_L) / (5.5 * CASE_L)) ** 2));
   crayon2.strokeStyle = "#f99519";
   crayon2.lineWidth = 6;
   crayon2.save();
   crayon2.beginPath();
-  crayon2.rect(60, 70, 720, 228); // la branche reste sous la barre rouge
+  crayon2.rect(3 * CASE_L, 3 * CASE, 29 * CASE_L, 11 * CASE); // la branche reste sous la barre rouge
   crayon2.clip();
   crayon2.beginPath();
-  crayon2.moveTo(420, yDepart);
-  crayon2.lineTo(420 + (unites - 1) * 100, yDepart - (unites - 1) * 140); // part de zéro quand unites = 1
+  crayon2.moveTo(xDepart, yDepart);
+  // par UNIT : 6.6 cases vers la droite, 5.75 cases vers le haut (mesuré dans la série) ; part de zéro quand unites = 1
+  crayon2.lineTo(
+    xDepart + (unites - 1) * 6.6 * CASE_L,
+    yDepart - (unites - 1) * 5.75 * CASE,
+  );
   crayon2.stroke();
   crayon2.restore(); // enlève le clip
 
-  // 5. le compteur UNITS, en haut à gauche
+  // 5. le compteur UNITS, en haut à gauche (colonne 3.5, lignes 4 et 5)
   crayon2.fillStyle = "#ffe2b0"; // crème : dans la série, le chiffre est plus clair que l'ambre
-  crayon2.font = "40px VT323";
+  crayon2.font = "36px VT323";
+  crayon2.letterSpacing = "4px";
   crayon2.shadowColor = "#f99519"; // la lueur : sa couleur
   crayon2.shadowBlur = 12; // la lueur : la taille du flou
-  crayon2.fillText(unites.toFixed(2), 75, 110); // toFixed(n) : n chiffres après la virgule
+  crayon2.fillText(unites.toFixed(2), 3.5 * CASE_L, 4.5 * CASE); // toFixed(n) : n chiffres après la virgule
   crayon2.shadowBlur = 0; // on coupe la lueur : UNITS et la suite n'en ont pas
-  crayon2.font = "18px VT323";
-  crayon2.fillText("UNITS", 75, 130);
+  // petit texte : une demi-case par lettre. Une lettre de 20px fait 8 px de large,
+  // on ajoute l'espace qui manque pour arriver à une demi-case (4 px quand la case fait 24 px)
+  crayon2.font = "20px VT323";
+  crayon2.letterSpacing = CASE_L / 2 - 8 + "px";
+  crayon2.fillText("UNITS", 3.5 * CASE_L, 5.5 * CASE);
 
-  // 6. les petits textes et les graduations
+  // 6. les petits textes et les graduations (une demi-case par lettre)
   crayon2.fillStyle = "#f99519"; // on revient à l'ambre
-  crayon2.font = "14px VT323";
-  // bord droit
-  crayon2.fillText("02", 755, 90);
-  crayon2.fillText("03", 755, 110);
-  crayon2.fillText("04", 755, 130);
-  // graduations à gauche, sous la ligne
-  crayon2.fillText("80", 90, 252);
-  crayon2.fillText("60", 150, 246);
-  crayon2.fillText("40", 210, 240);
-  // graduations au centre, sous la branche
-  crayon2.fillText("20", 385, 215);
-  crayon2.fillText("00", 415, 215);
-  crayon2.fillText("20", 445, 215);
-  // graduations à droite, juste sous la ligne (la ligne passe vers y = 156, 152, 149)
-  crayon2.fillText("40", 640, 174);
-  crayon2.fillText("60", 690, 170);
-  crayon2.fillText("80", 740, 167);
-  // sous le cadre
-  crayon2.fillText("04.12.1985", 60, 322);
-  crayon2.fillText("8021.199 // 1122.991", 140, 322); // sur la même ligne que la date
-  crayon2.fillText("E:90.5Gc", 700, 322);
+  // bord droit, une ligne sur deux
+  crayon2.fillText("02", 30 * CASE_L, 4.5 * CASE);
+  crayon2.fillText("03", 30 * CASE_L, 6.5 * CASE);
+  crayon2.fillText("04", 30 * CASE_L, 8.5 * CASE);
+  // les 9 graduations : toutes sur la ligne 11, sous la ligne bleue, une toutes les 2 cases
+  crayon2.fillText("80", 3.5 * CASE_L, 11 * CASE);
+  crayon2.fillText("60", 5.5 * CASE_L, 11 * CASE);
+  crayon2.fillText("40", 7.5 * CASE_L, 11 * CASE);
+  crayon2.fillText("20", 15.5 * CASE_L, 11 * CASE);
+  crayon2.fillText("00", 17.5 * CASE_L, 11 * CASE); // pile sous le départ de la branche
+  crayon2.fillText("20", 19.5 * CASE_L, 11 * CASE);
+  crayon2.fillText("40", 26.5 * CASE_L, 11 * CASE);
+  crayon2.fillText("60", 28.5 * CASE_L, 11 * CASE);
+  crayon2.fillText("80", 30.5 * CASE_L, 11 * CASE);
+  // sous le cadre : la dernière ligne (15)
+  crayon2.fillText("04.12.1985", 0.5 * CASE_L, 15.5 * CASE);
+  crayon2.fillText("8021.199 // 1122.991", 7.5 * CASE_L, 15.5 * CASE); // 2 cases après la date, comme sur ACTION LIST
+  crayon2.fillText("E:90.5Gc", 28.5 * CASE_L, 15.5 * CASE);
   // en bas, dans le cadre : gris-bleu clair, comme dans la série
   crayon2.fillStyle = "#c8d4ff";
-  crayon2.fillText("TIMELINE MAG: 03.55.8674.1122", 70, 278);
-  crayon2.fillText("TIMELINE SEGMENT: 616.432", 70, 292);
-  crayon2.fillText("906.20 ..", 640, 284);
+  crayon2.fillText("TIMELINE MAG: 03.55.8674.1122", 3.5 * CASE_L, 12 * CASE);
+  crayon2.fillText("TIMELINE SEGMENT: 616.432", 3.5 * CASE_L, 13 * CASE);
+  crayon2.fillText("906.20 ..", 24.5 * CASE_L, 13 * CASE);
+  crayon2.letterSpacing = "0px";
 
-  // 7. le logo TVA, à cheval sur le coin bas-droit du cadre
-  crayon2.clearRect(706, 262, 84, 44); // efface le coin du cadre et la grille derrière le logo
+  // 7. le logo TVA, à cheval sur le coin bas-droit du cadre (lignes 13 à 14.5).
+  // Sa taille reste en CASE (pas en CASE_L) pour ne pas déformer le logo :
+  // il dépasse de 0.7 case à droite du trait du cadre (colonne 32)
+  const xLogo = 32 * CASE_L - 2.5 * CASE;
+  crayon2.clearRect(xLogo - 0.25 * CASE, 12.75 * CASE, 3.6 * CASE, 2 * CASE); // efface le coin du cadre et la grille derrière le logo
   crayon2.shadowColor = "#9c441c";
   crayon2.shadowBlur = 2;
-  crayon2.drawImage(logoFonce, 712, 268, 72, 34); // 72 / 34 : la proportion du logo (619 / 290)
+  crayon2.drawImage(logoFonce, xLogo, 13 * CASE, 3.2 * CASE, 1.5 * CASE); // 3.2 / 1.5 : la proportion du logo (619 / 290)
   crayon2.shadowColor = "#f99519";
   crayon2.shadowBlur = 4;
-  crayon2.drawImage(logoClair, 712, 268, 72, 34);
+  crayon2.drawImage(logoClair, xLogo, 13 * CASE, 3.2 * CASE, 1.5 * CASE);
   crayon2.shadowBlur = 0;
 
-  // 8. les 5 mini icônes, dans la marge entre le cadre extérieur et le cadre du graphique
-  // calées sur la grille de 16 px : chaque icône (12 px) est centrée dans une case, avec une case vide entre deux
-  // x = 26 : juste après le trait du cadre extérieur (x = 4 à 5), + 20 à cause du décalage de -20 ; y : ligne 9 de la grille
+  // 8. les 5 mini icônes : colonne 1, lignes 5, 7, 9, 11 et 13 (une case vide entre chaque)
+  // chaque icône est carrée (0.7 case) et centrée dans sa case, comme sur ACTION LIST
   for (let i = 0; i < 5; i++) {
-    const hauteur = i === 0 ? 12 : 12 * (6 / 7); // l'icône 01 est carrée, les autres font 7 x 6 cases
-    crayon2.drawImage(miniIcones[i], 26, 146 + i * 32 + (12 - hauteur) / 2, 12, hauteur);
+    const hauteur = i === 0 ? 0.7 * CASE : 0.7 * CASE * (6 / 7); // l'icône 01 est carrée, les autres font 7 x 6 cases
+    crayon2.drawImage(
+      miniIcones[i],
+      1.5 * CASE_L - 0.35 * CASE,
+      (5 + 2 * i) * CASE + (CASE - hauteur) / 2,
+      0.7 * CASE,
+      hauteur,
+    );
   }
-  crayon2.restore(); // fin du décalage
 }
 
 setInterval(function () {

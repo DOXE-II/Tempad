@@ -119,8 +119,52 @@ p {
   filter: drop-shadow(0 0 6px var(--ambre));
 }
 
+/* le champ choisi */
+#login input.actif {
+  background: rgba(249, 149, 25, 0.25);
+}
+
 #login p {
   font-size: calc(5 * var(--h));
+}
+
+#login.active {
+  flex-direction: row;
+  gap: calc(8 * var(--h));
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3 * var(--h));
+}
+
+/* le clavier : 3 rangées empilées et centrées, ce qui crée le décalage d'un vrai clavier */
+#clavier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(1.5 * var(--h));
+}
+
+.rangee {
+  display: flex;
+  gap: calc(1.5 * var(--h));
+}
+
+.touche {
+  width: calc(9 * var(--h));
+  padding: 0;
+  height: calc(9 * var(--h));
+  font-size: calc(5* var(--h));
+  border: 2px solid var(--ambre);
+  box-shadow: 0 0 4px var(--ambre);
+}
+
+.touche:active {
+  background: var(--ambre);
+  color: var(--fond);
 }
 
 .logo {
@@ -162,6 +206,10 @@ button {
   text-shadow: inherit;
 }
 
+button:active {
+  filter: brightness(1.8)
+}
+
 body {
   margin: 0;
   font-family: VT323, monospace;
@@ -185,104 +233,143 @@ body {
   );
 }
 
-/* ACTION LIST : recalé sur references/serie/14_Tempad_ActionList_01.png */
+/* =====================================================================
+   ACTION LIST : tout est placé sur la grille de la série,
+   33 cases en largeur × 16 en hauteur (comptées par Damien).
+   En CSS, on compte les LIGNES de la grille à partir de 1 :
+   grid-column: 3 / 8 = de la ligne verticale 3 à la ligne 8 = 5 cases.
+   Repères dans la série : grand texte = 1 lettre par case,
+   petit texte = 1 lettre par demi-case.
+   ===================================================================== */
 #actionlist {
-  flex-direction: row;
-  justify-content: flex-start; /* calé à gauche, la marge de gauche garde la place des 5 petites icônes */
-  align-items: flex-start; /* icônes et liste partent du haut, comme dans la série */
-  gap: calc(10 * var(--h));
-  padding-top: calc(10 * var(--h));
-  padding-left: calc(9 * var(--h));
-  box-sizing: border-box;
-  letter-spacing: 0.25em; /* lettres plus espacées : la police de la série est plus large */
+  /* la grille remplit tout l'écran, comme le grand cadre des autres pages.
+     --case = la HAUTEUR d'une case (16 lignes), --case-l = sa LARGEUR (33 colonnes).
+     Sur ton téléphone (800 × 360), les cases sont un peu plus larges que hautes.
+     36px = 2 × (15px de marge + 3px de trait du cadre) */
+  --case: calc((100 * var(--h) - 36px) / 16);
+  --case-l: calc((100vw - 36px) / 33);
   position: relative;
   z-index: 0; /* pour que la grille (::before) passe sous le texte */
 }
 
-/* la grille de fond, à l'intérieur du grand cadre */
+#actionlist.active {
+  display: grid; /* au lieu de flex : chaque élément se place sur une case */
+  grid-template-columns: repeat(33, var(--case-l));
+  grid-template-rows: repeat(16, var(--case));
+  justify-content: center; /* la grille au milieu de l'écran */
+  align-content: center;
+  align-items: stretch; /* chaque élément remplit ses cases */
+  gap: 0;
+}
+
+/* le cadre et le quadrillage : ils couvrent toute la grille, sous le reste */
 #actionlist::before {
   content: "";
-  position: absolute;
-  inset: 15px;
+  grid-column: 1 / -1; /* -1 = la dernière ligne : toute la largeur */
+  grid-row: 1 / -1;
+  margin: -3px; /* le trait du cadre passe juste autour des cases */
+  border: 3px solid var(--ambre);
+  box-shadow: 0 0 6px var(--ambre);
   z-index: -1;
   background-image:
     linear-gradient(rgba(249, 149, 25, 0.2) 1px, transparent 1px),
     linear-gradient(90deg, rgba(249, 149, 25, 0.2) 1px, transparent 1px);
-  background-size: calc(5.6 * var(--h)) calc(5.6 * var(--h));
+  background-size: var(--case-l) var(--case);
 }
 
-.icones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: calc(10 * var(--h));
-  row-gap: calc(4 * var(--h));
+/* sur cet écran, c'est la grille qui porte le cadre : on cache le grand cadre commun */
+#actionlist.active ~ .cadre {
+  display: none;
 }
 
-/* une icône = le dessin en haut, le nom en dessous */
+/* .icones et .liste ne font plus de mise en page :
+   leurs enfants se placent directement sur la grille */
+#actionlist .icones,
+#actionlist .liste {
+  display: contents;
+}
+
+/* --- les 4 icônes : le dessin, puis son nom sur la dernière ligne de la zone --- */
 .icone {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-rows: 1fr var(--case); /* le dessin prend la place, le nom 1 case */
+  justify-items: center;
   align-items: center;
-  gap: calc(1 * var(--h));
-  width: calc(36 * var(--h));
-  height: calc(37 * var(--h));
   padding: 0;
   border: none;
-  font-size: calc(5 * var(--h));
-  letter-spacing: inherit;
+  font-size: var(--case); /* petit texte : lettres de 0.4 case de large... */
+  letter-spacing: calc(0.5 * var(--case-l) - 0.4 * var(--case)); /* ...+ l'espace qui manque = une demi-case par lettre */
+  line-height: var(--case);
   white-space: nowrap; /* le nom tient toujours sur une ligne */
+}
+
+.icone[data-target="timedoor"] {
+  grid-column: 3 / 8;
+  grid-row: 2 / 9;
+}
+
+.icone[data-target="support"] {
+  grid-column: 10 / 16;
+  grid-row: 2 / 9;
+}
+
+.icone[data-target="settings"] {
+  grid-column: 3 / 8;
+  grid-row: 9 / 15;
+}
+
+.icone[data-target="directory"] {
+  grid-column: 10 / 16;
+  grid-row: 9 / 15;
 }
 
 /* place réservée pour les icônes que tu vas dessiner */
 .case-icone {
-  width: calc(20 * var(--h));
-  height: calc(28 * var(--h));
+  width: calc(4 * var(--case));
+  height: calc(4 * var(--case));
   border: 2px dashed rgba(249, 149, 25, 0.35);
+  box-sizing: border-box;
 }
 
 .icone-img {
-  height: calc(29 * var(--h));
+  height: calc(5.7 * var(--case)); /* le SVG a des marges : Miss Minutes fait ~4.75 cases */
   filter: drop-shadow(0 0 4px var(--ambre));
 }
 
-/* les 5 mini icônes, en colonne dans la marge de gauche (entre le cadre et la grille) */
+/* --- les 5 mini icônes : 1re colonne, une case vide entre chaque --- */
 .mini-icones {
-  position: absolute;
-  /* calé sur la grille de fond (cases de 5.6h, qui commence à 15px) :
-     1 case de large, et une case vide entre chaque icône */
-  left: calc(15px + 3px); /* 1re colonne de la grille, juste après le trait du cadre (15px + 3px) */
-  top: calc(15px + 33.6 * var(--h)); /* 7e ligne de la grille */
+  grid-column: 1 / 2;
+  grid-row: 6 / 15; /* 5 icônes + 4 cases vides = 9 cases */
   display: flex;
   flex-direction: column;
-  gap: calc(5.6 * var(--h));
+  align-items: center; /* chaque icône au milieu de sa colonne */
+  gap: var(--case);
 }
 
 .mini-icones img {
-  width: calc(5.6 * var(--h));
-  height: calc(5.6 * var(--h)); /* une case entière... */
-  padding: calc(0.8 * var(--h)); /* ...dont l'icône ne prend que le centre : 4h */
+  width: var(--case);
+  height: var(--case);
+  padding: calc(0.15 * var(--case)); /* l'icône ne prend que le centre de sa case */
   box-sizing: border-box;
   filter: drop-shadow(0 0 2px var(--ambre));
 }
 
-/* le logo TVA dans un rectangle, collé au coin bas-droit du cadre (15px comme .cadre) */
+/* --- le logo TVA : un rectangle de 7 × 3 cases dans le coin bas-droit --- */
 .logo-action {
-  position: absolute;
-  right: 15px;
-  bottom: 15px;
-  height: calc(15 * var(--h));
-  padding: calc(2.5 * var(--h)) calc(4 * var(--h));
-  border: 2px solid var(--ambre);
+  grid-column: 27 / 34;
+  grid-row: 14 / 17;
+  height: auto; /* annule la taille de .logo : c'est la grille qui décide */
+  aspect-ratio: auto;
+  border-top: 2px solid var(--ambre);
+  border-left: 2px solid var(--ambre);
   background: var(--fond); /* cache la grille dans le rectangle */
 }
 
-/* les images du logo restent dans le rectangle, à l'intérieur du padding */
 .logo-action img {
-  top: calc(2.5 * var(--h));
-  left: calc(4 * var(--h));
-  width: calc(100% - 8 * var(--h));
-  height: calc(100% - 5 * var(--h));
+  top: calc(0.25 * var(--case));
+  left: calc(0.5 * var(--case-l));
+  height: calc(2.5 * var(--case));
+  width: calc(2.5 * var(--case) * 619 / 290); /* garde la proportion du logo */
 }
 
 /* dans la série, ce logo est mat : pas de halo */
@@ -291,28 +378,54 @@ body {
   opacity: 0.85;
 }
 
-#actionlist .liste {
-  gap: 0;
-  margin-top: calc(5 * var(--h));
-  /* étire les lettres en largeur : la police de la série est plus large que VT323 */
-  transform: scaleX(1.25);
-  transform-origin: left top;
-}
-
+/* --- la liste : 1 lettre = 1 case, une ligne de texte toutes les 2 lignes de la grille --- */
 #actionlist .liste h2,
 #actionlist .liste p,
 #actionlist .liste button {
-  font-size: calc(8.5 * var(--h));
-  line-height: 1.3;
-  letter-spacing: inherit;
+  grid-column: 18 / 34; /* tout commence à la 18e ligne verticale */
+  justify-self: start;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: calc(1.4 * var(--case)); /* majuscules de 0.8 case de haut */
+  line-height: var(--case);
+  /* si la case est plus large que haute, on ajoute la différence entre les lettres
+     (divisée par 1.78, car le scaleX en dessous l'étire aussi) */
+  letter-spacing: calc((var(--case-l) - var(--case)) / 1.78);
+  white-space: nowrap;
+  /* VT323 est étroite : chaque lettre (0.56 case) est étirée à 1 case de large */
+  transform: scaleX(1.78);
+  transform-origin: left center;
+}
+
+#actionlist .liste h2 {
+  grid-row: 3;
+}
+
+/* les 4 barres sont plus serrées dans la série : 2 par case */
+.barres {
+  letter-spacing: calc(0.28 * var(--case-l) - 0.56 * var(--case)); /* = une demi-case de large par barre */
 }
 
 /* SELECT PROGRAM aussi fort que le titre */
 #programme {
+  grid-row: 5;
   font-weight: bold;
 }
 
-/* les 3 actions : alignées sur le titre, moins lumineuses */
+#btn-options {
+  grid-row: 7;
+}
+
+#btn-run {
+  grid-row: 9;
+}
+
+#btn-cache {
+  grid-row: 11;
+}
+
+/* les 3 actions : moins lumineuses */
 #actionlist .liste button {
   opacity: 0.75;
   text-shadow: 0 0 4px var(--ambre);
@@ -341,12 +454,15 @@ body {
   padding: 0;
 }
 
+/* la ligne du bas : dernière ligne de la grille, une demi-case par lettre.
+   4 espaces = 2 cases : les coordonnées commencent pile à la 8e colonne */
 .statut {
-  position: absolute;
-  bottom: calc(18px + 1 * var(--h)); /* 18px = cadre (15px + 3px de trait) : le texte est posé juste au-dessus */
-  left: calc(9 * var(--h)); /* aligné avec le début des icônes (padding-left de #actionlist) */
-  margin: 0;
-  font-size: calc(5.5 * var(--h));
+  grid-column: 1 / 34;
+  grid-row: 16;
+  margin: 0 0 0 calc(0.25 * var(--case-l));
+  font-size: var(--case);
+  letter-spacing: calc(0.5 * var(--case-l) - 0.4 * var(--case));
+  line-height: var(--case);
   white-space: pre; /* garde les espaces entre la date et les coordonnées */
 }
 
@@ -359,10 +475,11 @@ body {
   box-shadow: 0 0 6px var(--ambre);
 }
 
+/* le canvas = la grille de 33 × 16 cases, qui remplit tout l'écran avec 15px de marge autour,
+   comme le grand cadre des autres pages. Le JS donne au canvas le même format (voir dessinerAlerte) */
 #alerte-canvas {
-  width: min(94vw, calc(208 * var(--h)));
-  aspect-ratio: 800 / 360;
-  height: auto;
+  width: calc(100vw - 30px);
+  height: calc(100 * var(--h) - 30px);
 }
 
 #alerte.active ~ .cadre {
@@ -393,7 +510,9 @@ body {
 #alerte .nav-btn,
 #btn-reset {
   position: absolute;
-  top: calc(1 * var(--h));
+  /* le haut du canvas (15px), moins la moitié du bouton :
+     le bouton est à cheval sur le trait du cadre, quelle que soit la taille de l'écran */
+  top: calc(15px - 2.5 * var(--h));
   font-size: calc(4 * var(--h));
   background: var(--fond); /* cache le trait du cadre derrière le bouton */
 }
