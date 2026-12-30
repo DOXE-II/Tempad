@@ -247,7 +247,8 @@ body {
    petit texte = 1 lettre par demi-case.
    ===================================================================== */
 #actionlist,
-#detection {
+#detection,
+#timedoor {
   /* la grille remplit tout l'écran, comme le grand cadre des autres pages.
      --case = la HAUTEUR d'une case (16 lignes), --case-l = sa LARGEUR (33 colonnes).
      Sur ton téléphone (800 × 360), les cases sont un peu plus larges que hautes.
@@ -259,7 +260,8 @@ body {
 }
 
 #actionlist.active,
-#detection.active {
+#detection.active,
+#timedoor.active {
   display: grid; /* au lieu de flex : chaque élément se place sur une case */
   grid-template-columns: repeat(33, var(--case-l));
   grid-template-rows: repeat(16, var(--case));
@@ -271,7 +273,8 @@ body {
 
 /* le cadre et le quadrillage : ils couvrent toute la grille, sous le reste */
 #actionlist::before,
-#detection::before {
+#detection::before,
+#timedoor::before {
   content: "";
   grid-column: 1 / -1; /* -1 = la dernière ligne : toute la largeur */
   grid-row: 1 / -1;
@@ -287,7 +290,8 @@ body {
 
 /* sur cet écran, c'est la grille qui porte le cadre : on cache le grand cadre commun */
 #actionlist.active ~ .cadre,
-#detection.active ~ .cadre {
+#detection.active ~ .cadre,
+#timedoor.active ~ .cadre {
   display: none;
 }
 
@@ -299,7 +303,8 @@ body {
 }
 
 /* --- les 4 icônes : le dessin, puis son nom sur la dernière ligne de la zone --- */
-.icone {
+.icone,
+.porte {
   display: grid;
   grid-template-rows: 1fr var(--case); /* le dessin prend la place, le nom 1 case */
   justify-items: center;
@@ -314,7 +319,8 @@ body {
   white-space: nowrap; /* le nom tient toujours sur une ligne */
 }
 
-.icone[data-target="timedoor"] {
+.icone[data-target="timedoor"],
+.porte {
   grid-column: 3 / 8;
   grid-row: 2 / 9;
 }
@@ -338,7 +344,8 @@ body {
   padding: 0 calc(0.25 * var(--case-l));
 }
 
-.icone.choisie .nom {
+.icone.choisie .nom,
+.porte .nom {
   background: var(--ambre);
   color: var(--fond);
   text-shadow: none;
@@ -349,6 +356,36 @@ body {
   color: var(--fond);
   text-shadow: none;
   opacity: 1;
+}
+
+/* la porte grandit sur place quand on lance TIMEDOOR */
+.icone[data-target="timedoor"].zoom,
+.porte {
+  transform-origin: 0 0;
+  transform: translate(var(--case-l), calc(-0.6 * var(--case))) scale(1.8);
+  transition: transform 0.5s linear;
+}
+
+/* les barres et BUILD, à droite de la porte : 1 lettre par case, comme la liste d'ACTION LIST */
+#porte-barres,
+#porte-texte {
+  grid-column: 15 / 34;
+  justify-self: start;
+  margin: 0;
+  font-size: calc(1.4 * var(--case));
+  font-weight: bold;
+  line-height: var(--case);
+  letter-spacing: calc((var(--case-l) - var(--case)) / 1.78);
+  transform: scaleX(1.78);
+  transform-origin: left center;
+}
+
+#porte-barres {
+  grid-row: 6;
+}
+
+#porte-texte {
+  grid-row: 8;
 }
 
 /* place réservée pour les icônes que tu vas dessiner */
@@ -603,6 +640,7 @@ body {
 /* écran alerte : RESET et BACK en haut, comme des onglets posés sur le cadre */
 #alerte .nav-btn,
 #detection .nav-btn,
+#timedoor .nav-btn,
 #btn-reset {
   position: absolute;
   /* le haut du canvas (15px), moins la moitié du bouton :
@@ -613,7 +651,8 @@ body {
 }
 
 #alerte .nav-btn,
-#detection .nav-btn {
+#detection .nav-btn,
+#timedoor .nav-btn {
   right: calc(8 * var(--h));
 }
 

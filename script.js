@@ -154,8 +154,35 @@ runBouton.addEventListener("click", function () {
       programmeChoisi.toLowerCase(),
     );
 
-    ecranActuel.classList.remove("active");
-    ecranProgramme.classList.add("active");
+    runBouton.disabled = true; // empêche un double clic pendant l'animation
+    const lignes = document.querySelectorAll("#actionlist .liste > *");
+
+    // 1. les icônes non choisies se désagrègent
+    setTimeout(function () {
+      icones.forEach(function (icone) {
+        if (!icone.classList.contains("choisie")) {
+          desagreger(icone, 400);
+        } else {
+          icone.classList.add("zoom");
+        }
+      });
+    }, 100);
+
+    // 2. puis la liste
+    setTimeout(function () {
+      lignes.forEach(function (ligne) {
+        desagreger(ligne, 400);
+      });
+    }, 400);
+
+    // 3. puis on change d'écran et on remet tout en place pour le retour
+    setTimeout(function () {
+      ecranActuel.classList.remove("active");
+      ecranProgramme.classList.add("active");
+      runBouton.disabled = false;
+      remettre(icones);
+      remettre(lignes);
+    }, 1000);
   } else {
     const texteProgramme = document.getElementById("programme");
     texteProgramme.classList.add("alerte");
@@ -165,6 +192,36 @@ runBouton.addEventListener("click", function () {
     }, 900);
   }
 });
+
+// --- DÉSAGRÉGATION : un élément disparaît en petits blocs de 6 px, comme dans la série ---
+function desagreger(element, duree) {
+  const blocs = [];
+  for (let x = 0; x < element.offsetWidth; x = x + 6) {
+    for (let y = 0; y < element.offsetHeight; y = y + 6) {
+      blocs.push("M" + x + " " + y + "h6v6h-6z"); // un carré de 6 px
+    }
+  }
+  blocs.sort(function () {
+    return Math.random() - 0.5; // mélange les blocs
+  });
+  const parEtape = Math.ceil(blocs.length / 10);
+  const minuteur = setInterval(function () {
+    blocs.splice(0, parEtape);
+    element.style.clipPath = "path('" + blocs.join("") + "')"; // seuls les blocs restants sont visibles
+    if (blocs.length === 0) {
+      clearInterval(minuteur);
+      element.style.visibility = "hidden";
+    }
+  }, duree / 10);
+}
+
+function remettre(elements) {
+  elements.forEach(function (element) {
+    element.style.clipPath = "";
+    element.style.visibility = "";
+    element.classList.remove("zoom");
+  });
+}
 
 const cacheBouton = document.getElementById("btn-cache");
 cacheBouton.addEventListener("click", function () {
