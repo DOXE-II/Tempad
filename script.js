@@ -187,6 +187,9 @@ runBouton.addEventListener("click", function () {
       if (programmeChoisi === "timedoor") {
         construirePorte();
       }
+      if (programmeChoisi === "personne") {
+        remplirFiche(missMinutes);
+      }
     }, 1000);
   } else {
     const texteProgramme = document.getElementById("programme");
@@ -597,6 +600,18 @@ resetBouton.addEventListener("click", function () {
   }, 2000);
 });
 
+// --- ANALYSIS : les mots apparaissent un par un, dans le désordre (data-delai dans le HTML) ---
+const mots = document.querySelectorAll("#objet .mot");
+
+function afficherMots() {
+  mots.forEach(function (mot) {
+    mot.style.visibility = "hidden";
+    setTimeout(function () {
+      mot.style.visibility = "visible";
+    }, mot.dataset.delai);
+  });
+}
+
 // --- ÉCRAN SCANNER : le bloc lumineux fait des allers-retours ---
 let position = -30; // en %, le bord gauche du bloc
 let sens = 1; // 1 = vers la droite, -1 = vers la gauche
@@ -615,10 +630,58 @@ setInterval(function () {
       if (trajets === 4) {
         document.getElementById("scanner").classList.remove("active");
         document.getElementById("objet").classList.add("active");
+        afficherMots();
       }
     }
   }
 }, 30);
+
+// --- FICHE PERSONNE : une personne = un objet, remplirFiche() l'affiche dans la page ---
+const hunterC20 = {
+  nom: "HUNTER C20",
+  statut: "DECEASED",
+  photo: "",
+  date1: "03.15.2050",
+  date2: "11.08.1537",
+  date3: "07.13.1979",
+};
+
+const missMinutes = {
+  nom: "MISS MINUTES",
+  statut: "ACTIVE",
+  photo: "assets/Miss_Minutes_Hello_Up_01.svg",
+  date1: "04.12.1985",
+  date2: "07.04.1776",
+  date3: "10.31.2023",
+};
+
+const variant = {
+  nom: "LOKI L1130",
+  statut: "ESCAPED",
+  photo: "",
+  date1: "04.12.2012",
+  date2: "06.01.1985",
+  date3: "03.12.2050",
+};
+
+function remplirFiche(personne) {
+  document.getElementById("personne-nom").textContent = personne.nom;
+  document.getElementById("personne-photo").src = personne.photo;
+  document.getElementById("personne-statut").textContent = personne.statut;
+  document.getElementById("personne-date1").textContent = personne.date1;
+  document.getElementById("personne-date2").textContent = personne.date2;
+  document.getElementById("personne-date3").textContent = personne.date3;
+}
+
+remplirFiche(missMinutes);
+
+// --- DETECTION : toucher VARIANT DETECTED ouvre la fiche du variant ---
+const variantBouton = document.getElementById("btn-variant");
+variantBouton.addEventListener("click", function () {
+  remplirFiche(variant);
+  document.getElementById("detection").classList.remove("active");
+  document.getElementById("personne").classList.add("active");
+});
 
 // --- RACCOURCI DE TRAVAIL (pour coder plus vite) ---
 // Ajoute # et l'id d'un écran à la fin de l'adresse pour l'ouvrir directement,

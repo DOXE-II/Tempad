@@ -60,7 +60,7 @@
         <button class="icone" data-target="timedoor">
           <span class="case-icone"></span><span class="nom">TIMEDOOR</span>
         </button>
-        <button class="icone" data-target="support">
+        <button class="icone" data-target="personne">
           <img
             src="assets/Miss_Minutes_Hello_Up_01.svg"
             class="icone-img"
@@ -153,13 +153,14 @@
         <span class="objet-dessin"></span>
       </div>
       <div class="fiche">
-        <p>ORIGIN DATE:</p>
-        <p class="date">04.12.2012</p>
-        <p class="espace">ARTIFACT:</p>
-        <p>QUANTUM ORE SHOVEL</p>
-        <p class="espace">MANUFACTURER:</p>
-        <p>ADVANCED IDEA</p>
-        <p>MECHANICS</p>
+        <!-- data-delai = le moment où le mot apparaît, en ms (ordre relevé dans la série) -->
+        <p><span class="mot" data-delai="150">ORIGIN</span> <span class="mot" data-delai="540">DATE:</span></p>
+        <p class="date mot" data-delai="200">04.12.2012</p>
+        <p class="espace"><span class="mot" data-delai="960">ARTIFACT:</span></p>
+        <p><span class="mot" data-delai="300">QUANTUM</span> <span class="mot" data-delai="790">ORE</span> <span class="mot" data-delai="1400">SHOVEL</span></p>
+        <p class="espace"><span class="mot" data-delai="1040">MANUFACTURER:</span></p>
+        <p><span class="mot" data-delai="875">ADVANCED</span> <span class="mot" data-delai="1290">IDEA</span></p>
+        <p><span class="mot" data-delai="1500">MECHANICS</span></p>
       </div>
       <div class="mini-icones">
         <img src="assets/Mini_Icone_01.svg" alt="" />
@@ -178,7 +179,7 @@
 
     <section class="screen" id="detection">
       <div class="plan"></div>
-      <h2 class="variant">VARIANT DETECTED</h2>
+      <h2 class="variant" id="btn-variant">VARIANT DETECTED</h2>
       <div class="infos">
         <p>LOCATION: EARTH</p>
         <p>TEMP: 73°</p>
@@ -233,8 +234,31 @@
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 
-    <section class="screen" id="support">
-      <h2>MISS MINUTES</h2>
+    <!-- la fiche d'une personne : les textes sont remplis par remplirFiche() dans script.js -->
+    <section class="screen" id="personne">
+      <!-- le contour en L, coordonnées en cases (33 × 16) -->
+      <svg class="contour" viewBox="0 0 33 16" preserveAspectRatio="none">
+        <path pathLength="100" d="M2.5 1.8 V14 H13.6 V4.6 H31.3 V1.8 Z" />
+      </svg>
+      <div class="personne-cadre">
+        <img id="personne-photo" src="" alt="" />
+      </div>
+      <h2 id="personne-nom"></h2>
+      <p class="personne-ligne">STATUS:<span id="personne-statut"></span></p>
+      <p class="mission">MISSION INFO</p>
+      <p class="mission-barres">////////////////////////////</p>
+      <div class="personne-dates">
+        <p id="personne-date1"></p>
+        <p id="personne-date2"></p>
+        <p id="personne-date3"></p>
+      </div>
+      <div class="mini-icones">
+        <img src="assets/Mini_Icone_01.svg" alt="" />
+        <img src="assets/Mini_Icone_02.svg" alt="" />
+        <img src="assets/Mini_Icone_03.svg" alt="" />
+        <img src="assets/Mini_Icone_04.svg" alt="" />
+        <img src="assets/Mini_Icone_05.svg" alt="" />
+      </div>
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 
@@ -244,8 +268,54 @@
     </section>
 
     <section class="screen" id="directory">
-      <h2>DIRECTORY</h2>
+      <!-- .dossier = la même icône que sur ACTION LIST, déjà agrandie -->
+      <div class="dossier">
+        <span class="case-icone"></span><span class="nom">DIRECTORY</span>
+      </div>
+      <!-- data-target = l'écran que le dossier ouvre -->
+      <div class="liste">
+        <h2>DIRECTORY<span class="barres">////</span></h2>
+        <button class="dossier-choix" data-target="personne">1.ARCHIVES</button>
+        <button class="dossier-choix" data-target="dessin">2.SKETCH</button>
+        <button class="dossier-choix" data-target="redaction">3.REPORT</button>
+      </div>
+      <div class="mini-icones">
+        <img src="assets/Mini_Icone_01.svg" alt="" />
+        <img src="assets/Mini_Icone_02.svg" alt="" />
+        <img src="assets/Mini_Icone_03.svg" alt="" />
+        <img src="assets/Mini_Icone_04.svg" alt="" />
+        <img src="assets/Mini_Icone_05.svg" alt="" />
+      </div>
+      <div class="logo logo-action">
+        <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
+        <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+      </div>
+      <p class="statut">04.12.1985&nbsp;&nbsp;&nbsp;&nbsp;8232.467 // 9751.202</p>
       <button class="nav-btn" data-target="actionlist">BACK</button>
+    </section>
+
+    <!-- exercice 51 -->
+    <section class="screen" id="dessin">
+      <div class="mini-icones">
+        <img src="assets/Mini_Icone_01.svg" alt="" />
+        <img src="assets/Mini_Icone_02.svg" alt="" />
+        <img src="assets/Mini_Icone_03.svg" alt="" />
+        <img src="assets/Mini_Icone_04.svg" alt="" />
+        <img src="assets/Mini_Icone_05.svg" alt="" />
+      </div>
+      <button class="nav-btn" data-target="directory">BACK</button>
+    </section>
+
+    <!-- exercice 54 (bonus) -->
+    <section class="screen" id="redaction">
+      <div class="mini-icones">
+        <img src="assets/Mini_Icone_01.svg" alt="" />
+        <img src="assets/Mini_Icone_02.svg" alt="" />
+        <img src="assets/Mini_Icone_03.svg" alt="" />
+        <img src="assets/Mini_Icone_04.svg" alt="" />
+        <img src="assets/Mini_Icone_05.svg" alt="" />
+      </div>
+      <button class="nav-btn" data-target="directory">BACK</button>
     </section>
 
     <div class="cadre"></div>
