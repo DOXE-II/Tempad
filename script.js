@@ -218,8 +218,12 @@ okBouton.addEventListener("click", function () {
     const ecranLogin = document.getElementById("login");
     const ecranListe = document.getElementById("actionlist");
 
-    ecranLogin.classList.remove("active");
-    ecranListe.classList.add("active");
+    okBouton.classList.add("valide");
+    setTimeout(function () {
+      ecranLogin.classList.remove("active");
+      ecranListe.classList.add("active");
+      okBouton.classList.remove("valide");
+    }, 900);
   } else {
     champId.value = "";
   }

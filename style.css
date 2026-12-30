@@ -157,7 +157,7 @@ p {
   width: calc(9 * var(--h));
   padding: 0;
   height: calc(9 * var(--h));
-  font-size: calc(5* var(--h));
+  font-size: calc(5 * var(--h));
   border: 2px solid var(--ambre);
   box-shadow: 0 0 4px var(--ambre);
 }
@@ -198,6 +198,11 @@ p {
   box-shadow: 0 0 6px var(--ambre);
 }
 
+#ok-btn.valide {
+  animation: ok-valide 0.5s step-end forwards;
+  text-shadow: none;
+}
+
 button {
   font-family: VT323, monospace;
   background: none;
@@ -207,7 +212,7 @@ button {
 }
 
 button:active {
-  filter: brightness(1.8)
+  filter: brightness(1.8);
 }
 
 body {
@@ -241,7 +246,8 @@ body {
    Repères dans la série : grand texte = 1 lettre par case,
    petit texte = 1 lettre par demi-case.
    ===================================================================== */
-#actionlist {
+#actionlist,
+#detection {
   /* la grille remplit tout l'écran, comme le grand cadre des autres pages.
      --case = la HAUTEUR d'une case (16 lignes), --case-l = sa LARGEUR (33 colonnes).
      Sur ton téléphone (800 × 360), les cases sont un peu plus larges que hautes.
@@ -252,7 +258,8 @@ body {
   z-index: 0; /* pour que la grille (::before) passe sous le texte */
 }
 
-#actionlist.active {
+#actionlist.active,
+#detection.active {
   display: grid; /* au lieu de flex : chaque élément se place sur une case */
   grid-template-columns: repeat(33, var(--case-l));
   grid-template-rows: repeat(16, var(--case));
@@ -263,7 +270,8 @@ body {
 }
 
 /* le cadre et le quadrillage : ils couvrent toute la grille, sous le reste */
-#actionlist::before {
+#actionlist::before,
+#detection::before {
   content: "";
   grid-column: 1 / -1; /* -1 = la dernière ligne : toute la largeur */
   grid-row: 1 / -1;
@@ -278,7 +286,8 @@ body {
 }
 
 /* sur cet écran, c'est la grille qui porte le cadre : on cache le grand cadre commun */
-#actionlist.active ~ .cadre {
+#actionlist.active ~ .cadre,
+#detection.active ~ .cadre {
   display: none;
 }
 
@@ -298,7 +307,9 @@ body {
   padding: 0;
   border: none;
   font-size: var(--case); /* petit texte : lettres de 0.4 case de large... */
-  letter-spacing: calc(0.5 * var(--case-l) - 0.4 * var(--case)); /* ...+ l'espace qui manque = une demi-case par lettre */
+  letter-spacing: calc(
+    0.5 * var(--case-l) - 0.4 * var(--case)
+  ); /* ...+ l'espace qui manque = une demi-case par lettre */
   line-height: var(--case);
   white-space: nowrap; /* le nom tient toujours sur une ligne */
 }
@@ -332,7 +343,9 @@ body {
 }
 
 .icone-img {
-  height: calc(5.7 * var(--case)); /* le SVG a des marges : Miss Minutes fait ~4.75 cases */
+  height: calc(
+    5.7 * var(--case)
+  ); /* le SVG a des marges : Miss Minutes fait ~4.75 cases */
   filter: drop-shadow(0 0 4px var(--ambre));
 }
 
@@ -349,7 +362,9 @@ body {
 .mini-icones img {
   width: var(--case);
   height: var(--case);
-  padding: calc(0.15 * var(--case)); /* l'icône ne prend que le centre de sa case */
+  padding: calc(
+    0.15 * var(--case)
+  ); /* l'icône ne prend que le centre de sa case */
   box-sizing: border-box;
   filter: drop-shadow(0 0 2px var(--ambre));
 }
@@ -404,7 +419,9 @@ body {
 
 /* les 4 barres sont plus serrées dans la série : 2 par case */
 .barres {
-  letter-spacing: calc(0.28 * var(--case-l) - 0.56 * var(--case)); /* = une demi-case de large par barre */
+  letter-spacing: calc(
+    0.28 * var(--case-l) - 0.56 * var(--case)
+  ); /* = une demi-case de large par barre */
 }
 
 /* SELECT PROGRAM aussi fort que le titre */
@@ -466,6 +483,66 @@ body {
   white-space: pre; /* garde les espaces entre la date et les coordonnées */
 }
 
+.plan {
+  grid-column: 4 / 33;
+  grid-row: 3 / 14;
+  border: 3px solid var(--ambre);
+  background: var(--fond);
+}
+
+.variant {
+  grid-column: 8 / 27;
+  grid-row: 6 / 10;
+  border: 3px solid var(--ambre);
+  background: var(--fond);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  white-space: nowrap;
+  font-size: calc(2.6 * var(--case));
+  letter-spacing: calc(
+    var(--case-l) - 1.04 * var(--case)
+  ); /* 1 lettre par case */
+}
+
+#detection .mini-icones {
+  grid-column: 2 / 3;
+}
+
+.infos,
+.menace,
+.energie {
+  font-size: var(--case);
+  line-height: var(--case);
+  letter-spacing: calc(0.5 * var(--case-l) - 0.4 * var(--case));
+  white-space: nowrap;
+  text-align: right;
+}
+
+.infos {
+  grid-column: 20 /32;
+  grid-row: 4 / 7;
+}
+
+.menace {
+  grid-column: 20 / 32;
+  grid-row: 12;
+}
+
+.menace span {
+  background: var(--ambre);
+  color: var(--fond);
+  text-shadow: none;
+  padding: 0 calc(0.25 * var(--case-l));
+}
+
+.energie {
+  grid-column: 28 / 34;
+  grid-row: 16;
+}
+
+
 #timeline-canvas {
   /* le graphique occupe presque tout l'écran, comme sur le TemPad de la série */
   width: min(86vw, calc(180 * var(--h)));
@@ -508,6 +585,7 @@ body {
 
 /* écran alerte : RESET et BACK en haut, comme des onglets posés sur le cadre */
 #alerte .nav-btn,
+#detection .nav-btn,
 #btn-reset {
   position: absolute;
   /* le haut du canvas (15px), moins la moitié du bouton :
@@ -517,7 +595,8 @@ body {
   background: var(--fond); /* cache le trait du cadre derrière le bouton */
 }
 
-#alerte .nav-btn {
+#alerte .nav-btn,
+#detection .nav-btn {
   right: calc(8 * var(--h));
 }
 
@@ -549,26 +628,26 @@ body {
 
 @keyframes ok-valide {
   0% {
-    color: var(--fond);
+    color: transparent;
   }
-  15% {
+  17% {
     color: var(--ambre);
   }
-  30% {
+  33% {
+    color: transparent;
+  }
+  50% {
+    background: var(--ambre);
     color: var(--fond);
   }
-  45% {
-    color: var(--ambre);
+  67% {
+    background: none;
+    color: transparent;
   }
-  60% {
-    color: var(--fond);
-  }
-  75% {
-    color: var(--ambre);
-  }
-
+  83%,
   100% {
-    background: var(--fond);
+    background: var(--ambre);
+    color: var(--fond);
   }
 }
 
