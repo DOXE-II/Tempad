@@ -127,17 +127,52 @@
     <section class="screen" id="scanner">
       <h2>SCANNING...</h2>
       <div class="barre-fond">
-        <div id="barre-remplie"></div>
+        <div id="bloc-scan"></div>
       </div>
-      <p id="pourcentage">0%</p>
+      <div class="mini-icones">
+        <img src="assets/Mini_Icone_01.svg" alt="" />
+        <img src="assets/Mini_Icone_02.svg" alt="" />
+        <img src="assets/Mini_Icone_03.svg" alt="" />
+        <img src="assets/Mini_Icone_04.svg" alt="" />
+        <img src="assets/Mini_Icone_05.svg" alt="" />
+      </div>
+      <div class="logo logo-action">
+        <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
+        <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+      </div>
+      <p class="statut">04.12.1985&nbsp;&nbsp;&nbsp;&nbsp;8232.467 // 9751.202</p>
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 
     <section class="screen" id="objet">
-      <h2>OBJECT ANALYZED</h2>
-      <p class="fiche">TIME SIGNATURE: 1985.12.04</p>
-      <p class="fiche">TEMPORAL ORIGIN: UNKNOWN</p>
-      <p class="fiche">THREAT LEVEL: LOW</p>
+      <h2>ANALYSIS</h2>
+      <!-- le cadre est un rectangle SVG : son trait peut se dessiner petit à petit -->
+      <div class="vitrine">
+        <svg class="trace"><rect width="100%" height="100%" pathLength="100" /></svg>
+        <!-- place réservée : ton dessin de l'objet remplacera ce span -->
+        <span class="objet-dessin"></span>
+      </div>
+      <div class="fiche">
+        <p>ORIGIN DATE:</p>
+        <p class="date">04.12.2012</p>
+        <p class="espace">ARTIFACT:</p>
+        <p>QUANTUM ORE SHOVEL</p>
+        <p class="espace">MANUFACTURER:</p>
+        <p>ADVANCED IDEA</p>
+        <p>MECHANICS</p>
+      </div>
+      <div class="mini-icones">
+        <img src="assets/Mini_Icone_01.svg" alt="" />
+        <img src="assets/Mini_Icone_02.svg" alt="" />
+        <img src="assets/Mini_Icone_03.svg" alt="" />
+        <img src="assets/Mini_Icone_04.svg" alt="" />
+        <img src="assets/Mini_Icone_05.svg" alt="" />
+      </div>
+      <div class="logo logo-action">
+        <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
+        <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+      </div>
+      <p class="statut">04.12.1985&nbsp;&nbsp;&nbsp;&nbsp;8232.467 // 9751.202</p>
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 

@@ -148,7 +148,6 @@ runBouton.addEventListener("click", function () {
       document.getElementById("etat-timeline").textContent = "TIMELINE STABLE";
     }, 2000);
     brancheDetectee = false;
-    progression = 0;
     const ecranActuel = document.querySelector(".screen.active");
     const ecranProgramme = document.getElementById(
       programmeChoisi.toLowerCase(),
@@ -182,6 +181,12 @@ runBouton.addEventListener("click", function () {
       runBouton.disabled = false;
       remettre(icones);
       remettre(lignes);
+      position = -30;
+      sens = 1;
+      trajets = 0;
+      if (programmeChoisi === "timedoor") {
+        construirePorte();
+      }
     }, 1000);
   } else {
     const texteProgramme = document.getElementById("programme");
@@ -221,6 +226,20 @@ function remettre(elements) {
     element.style.visibility = "";
     element.classList.remove("zoom");
   });
+}
+
+// --- TIMEDOOR : les barres, puis BUILD (durées de la série) ---
+function construirePorte() {
+  const barres = document.getElementById("porte-barres");
+  const texte = document.getElementById("porte-texte");
+  barres.textContent = "///";
+  texte.textContent = "";
+  setTimeout(function () {
+    texte.textContent = "BUILD";
+  }, 250);
+  setTimeout(function () {
+    barres.textContent = "//////";
+  }, 330);
 }
 
 const cacheBouton = document.getElementById("btn-cache");
@@ -578,27 +597,28 @@ resetBouton.addEventListener("click", function () {
   }, 2000);
 });
 
-// --- ÉCRAN SCANNER : la barre de progression ---
-let progression = 0;
+// --- ÉCRAN SCANNER : le bloc lumineux fait des allers-retours ---
+let position = -30; // en %, le bord gauche du bloc
+let sens = 1; // 1 = vers la droite, -1 = vers la gauche
+let trajets = 0;
+const bloc = document.getElementById("bloc-scan");
+
 setInterval(function () {
   if (document.getElementById("scanner").classList.contains("active")) {
-    if (progression < 100) {
-      progression = progression + 1;
-      // arrivé à 100 : on laisse voir la barre pleine 0,8 s, puis on passe à l'écran OBJET
-      if (progression === 100) {
-        setTimeout(function () {
-          // seulement si on est toujours sur le scanner (pas parti avec BACK entre-temps)
-          if (document.getElementById("scanner").classList.contains("active")) {
-            document.getElementById("scanner").classList.remove("active");
-            document.getElementById("objet").classList.add("active");
-          }
-        }, 800);
+    position = position + 5 * sens;
+    bloc.style.left = position + "%";
+    bloc.style.transform = "scaleX(" + sens + ")"; // la traînée reste derrière le bloc
+    if (position >= 100 || position <= -30) {
+      sens = -sens;
+      trajets = trajets + 1;
+      // après 2 allers-retours, le scan est fini
+      if (trajets === 4) {
+        document.getElementById("scanner").classList.remove("active");
+        document.getElementById("objet").classList.add("active");
       }
     }
-    document.getElementById("barre-remplie").style.width = progression + "%";
-    document.getElementById("pourcentage").textContent = progression + "%";
   }
-}, 50);
+}, 30);
 
 // --- RACCOURCI DE TRAVAIL (pour coder plus vite) ---
 // Ajoute # et l'id d'un écran à la fin de l'adresse pour l'ouvrir directement,
