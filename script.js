@@ -112,8 +112,28 @@ const choix = document.querySelectorAll(".choix");
 choix.forEach(function (bouton) {
   bouton.addEventListener("click", function () {
     programmeChoisi = bouton.dataset.programme;
+    viderIcones();
     document.getElementById("programme").textContent =
       "PROG: " + programmeChoisi; // court : tient dans la grille (1 lettre = 1 case, 15 cases max)
+  });
+});
+
+// --- ICÔNES : un clic en choisit une, RUN PROGRAM la lance ---
+const icones = document.querySelectorAll(".icone");
+
+function viderIcones() {
+  icones.forEach(function (icone) {
+    icone.classList.remove("choisie");
+  });
+}
+
+icones.forEach(function (icone) {
+  icone.addEventListener("click", function () {
+    viderIcones();
+    icone.classList.add("choisie");
+    programmeChoisi = icone.dataset.target;
+    document.getElementById("programme").textContent =
+      icone.querySelector(".nom").textContent;
   });
 });
 
@@ -149,10 +169,14 @@ runBouton.addEventListener("click", function () {
 const cacheBouton = document.getElementById("btn-cache");
 cacheBouton.addEventListener("click", function () {
   programmeChoisi = "";
+  viderIcones();
   const texteProgramme = document.getElementById("programme");
   texteProgramme.textContent = "CACHE CLEARED";
   setTimeout(function () {
-    texteProgramme.textContent = "SELECT PROGRAM";
+    // seulement si rien n'a été choisi entre-temps
+    if (programmeChoisi === "") {
+      texteProgramme.textContent = "SELECT PROGRAM";
+    }
   }, 1000);
 });
 

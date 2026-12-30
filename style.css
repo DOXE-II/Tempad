@@ -334,6 +334,23 @@ body {
   grid-row: 9 / 15;
 }
 
+.nom {
+  padding: 0 calc(0.25 * var(--case-l));
+}
+
+.icone.choisie .nom {
+  background: var(--ambre);
+  color: var(--fond);
+  text-shadow: none;
+}
+
+#actionlist #btn-run:active {
+  background: var(--ambre);
+  color: var(--fond);
+  text-shadow: none;
+  opacity: 1;
+}
+
 /* place réservée pour les icônes que tu vas dessiner */
 .case-icone {
   width: calc(4 * var(--case));
