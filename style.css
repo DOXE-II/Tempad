@@ -3,6 +3,12 @@
   --h: 1dvh;
   --fond: #0c1220;
   --ambre: #f99519;
+  /* la grille de 33 × 16 cases, la même sur tous les écrans.
+     --case = la HAUTEUR d'une case (16 lignes), --case-l = sa LARGEUR (33 colonnes).
+     Sur ton téléphone (800 × 360), les cases sont un peu plus larges que hautes.
+     36px = 2 × (15px de marge + 3px de trait du cadre) */
+  --case: calc((100 * var(--h) - 36px) / 16);
+  --case-l: calc((100vw - 36px) / 33);
 }
 
 .screen {
@@ -18,13 +24,14 @@
 
   width: 100vw;
   height: calc(100 * var(--h));
-  background-color: var(--fond);
   color: var(--ambre);
   text-shadow: 0 0 8px var(--ambre);
 }
 
+/* le cadre et le quadrillage, derrière tous les écrans (sauf ALERTE, qui dessine les siens) */
 .cadre {
   position: fixed;
+  z-index: -1; /* derrière le contenu, devant le fond de la page */
   pointer-events: none;
   top: 15px;
   right: 15px;
@@ -33,6 +40,15 @@
   border: 3px solid var(--ambre);
   border-radius: 0; /* coins droits, comme l'écran du TemPad dans la série */
   box-shadow: 0 0 6px var(--ambre);
+  background-image:
+    linear-gradient(rgba(249, 149, 25, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249, 149, 25, 0.2) 1px, transparent 1px);
+  background-size: var(--case-l) var(--case);
+}
+
+/* pendant une animation de changement d'écran, aucun bouton ne répond (voir script.js) */
+.bloque .screen {
+  pointer-events: none;
 }
 
 .miss-minutes {
@@ -217,6 +233,7 @@ button:active {
 
 body {
   margin: 0;
+  background: var(--fond);
   font-family: VT323, monospace;
   overflow: hidden; /* pas de défilement, comme sur un vrai appareil */
 }
@@ -253,16 +270,10 @@ body {
 #objet,
 #personne,
 #directory,
+#options,
 #dessin,
 #redaction {
-  /* la grille remplit tout l'écran, comme le grand cadre des autres pages.
-     --case = la HAUTEUR d'une case (16 lignes), --case-l = sa LARGEUR (33 colonnes).
-     Sur ton téléphone (800 × 360), les cases sont un peu plus larges que hautes.
-     36px = 2 × (15px de marge + 3px de trait du cadre) */
-  --case: calc((100 * var(--h) - 36px) / 16);
-  --case-l: calc((100vw - 36px) / 33);
-  position: relative;
-  z-index: 0; /* pour que la grille (::before) passe sous le texte */
+  position: relative; /* BACK se place par rapport à l'écran */
 }
 
 #actionlist.active,
@@ -272,6 +283,7 @@ body {
 #objet.active,
 #personne.active,
 #directory.active,
+#options.active,
 #dessin.active,
 #redaction.active {
   display: grid; /* au lieu de flex : chaque élément se place sur une case */
@@ -283,47 +295,12 @@ body {
   gap: 0;
 }
 
-/* le cadre et le quadrillage : ils couvrent toute la grille, sous le reste */
-#actionlist::before,
-#detection::before,
-#timedoor::before,
-#scanner::before,
-#objet::before,
-#personne::before,
-#directory::before,
-#dessin::before,
-#redaction::before {
-  content: "";
-  grid-column: 1 / -1; /* -1 = la dernière ligne : toute la largeur */
-  grid-row: 1 / -1;
-  margin: -3px; /* le trait du cadre passe juste autour des cases */
-  border: 3px solid var(--ambre);
-  box-shadow: 0 0 6px var(--ambre);
-  z-index: -1;
-  background-image:
-    linear-gradient(rgba(249, 149, 25, 0.2) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(249, 149, 25, 0.2) 1px, transparent 1px);
-  background-size: var(--case-l) var(--case);
-}
-
-/* sur cet écran, c'est la grille qui porte le cadre : on cache le grand cadre commun */
-#actionlist.active ~ .cadre,
-#detection.active ~ .cadre,
-#timedoor.active ~ .cadre,
-#scanner.active ~ .cadre,
-#objet.active ~ .cadre,
-#personne.active ~ .cadre,
-#directory.active ~ .cadre,
-#dessin.active ~ .cadre,
-#redaction.active ~ .cadre {
-  display: none;
-}
-
 /* .icones et .liste ne font plus de mise en page :
    leurs enfants se placent directement sur la grille */
 #actionlist .icones,
 #actionlist .liste,
-#directory .liste {
+#directory .liste,
+#options .liste {
   display: contents;
 }
 
@@ -488,7 +465,9 @@ body {
 #actionlist .liste p,
 #actionlist .liste button,
 #directory .liste h2,
-#directory .liste button {
+#directory .liste button,
+#options .liste h2,
+#options .liste button {
   grid-column: 18 / 34; /* tout commence à la 18e ligne verticale */
   justify-self: start;
   margin: 0;
@@ -506,7 +485,8 @@ body {
 }
 
 #actionlist .liste h2,
-#directory .liste h2 {
+#directory .liste h2,
+#options .liste h2 {
   grid-row: 3;
 }
 
@@ -537,35 +517,52 @@ body {
 
 /* les 3 actions : moins lumineuses */
 #actionlist .liste button,
-#directory .liste button {
+#directory .liste button,
+#options .liste button {
   opacity: 0.75;
   text-shadow: 0 0 4px var(--ambre);
 }
 
-/* --- DIRECTORY : 3 dossiers, une ligne chacun --- */
-#directory .dossier-choix:nth-of-type(1) {
+/* --- SKETCH : la toile couvre toute la grille --- */
+#dessin-canvas {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* le doigt dessine au lieu de faire défiler la page */
+  /* la lueur est ici et pas dans le canvas : elle reste régulière même si on dessine lentement */
+  filter: drop-shadow(0 0 3px var(--ambre)) drop-shadow(0 0 8px var(--ambre));
+}
+
+/* --- DIRECTORY et OPTIONS : 3 choix, une ligne chacun --- */
+#directory .dossier-choix:nth-of-type(1),
+#options .choix:nth-of-type(1) {
   grid-row: 5;
 }
 
-#directory .dossier-choix:nth-of-type(2) {
+#directory .dossier-choix:nth-of-type(2),
+#options .choix:nth-of-type(2) {
   grid-row: 7;
 }
 
-#directory .dossier-choix:nth-of-type(3) {
+#directory .dossier-choix:nth-of-type(3),
+#options .choix:nth-of-type(3) {
   grid-row: 9;
 }
 
-/* le dossier touché passe en négatif */
-#directory .dossier-choix.choisi {
+/* OPTIONS n'a pas de grande icône à gauche : sa liste est au milieu */
+#options .liste h2,
+#options .liste button {
+  grid-column: 10 / 34;
+}
+
+/* la ligne touchée passe en négatif */
+#directory .dossier-choix.choisi,
+#options .choix.choisi {
   background: var(--ambre);
   color: var(--fond);
   text-shadow: none;
   opacity: 1;
-}
-
-/* pendant l'animation, on ne peut pas toucher un deuxième dossier */
-#directory:has(.choisi) .dossier-choix {
-  pointer-events: none;
 }
 
 .liste {
@@ -720,9 +717,11 @@ body {
 #objet .nav-btn,
 #personne .nav-btn,
 #directory .nav-btn,
+#options .nav-btn,
 #dessin .nav-btn,
 #redaction .nav-btn,
-#btn-reset {
+#btn-reset,
+#btn-effacer {
   position: absolute;
   /* le haut du canvas (15px), moins la moitié du bouton :
      le bouton est à cheval sur le trait du cadre, quelle que soit la taille de l'écran */
@@ -738,12 +737,14 @@ body {
 #objet .nav-btn,
 #personne .nav-btn,
 #directory .nav-btn,
+#options .nav-btn,
 #dessin .nav-btn,
 #redaction .nav-btn {
   right: calc(8 * var(--h));
 }
 
-#btn-reset {
+#btn-reset,
+#btn-effacer {
   left: calc(8 * var(--h));
 }
 

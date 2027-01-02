@@ -14,16 +14,64 @@ screen.orientation.addEventListener("change", function () {
   setTimeout(mesurerHauteur, 300); // petit délai : laisser la rotation se terminer
 });
 
+// --- CHANGER D'ÉCRAN ---
+// le seul endroit du code qui change d'écran : il n'y en a donc jamais deux affichés
+function allerVers(id) {
+  document.querySelector(".screen.active").classList.remove("active");
+  document.getElementById(id).classList.add("active");
+}
+
+// la transition commune : le contenu se désagrège, puis l'écran suivant s'affiche.
+// Comme dans la série, le décor ne bouge pas : mini icônes, ligne du bas, logo et BACK
+const decor = ".mini-icones, .statut, .energie, .logo, .nav-btn, .icones, .liste";
+
+function transitionVers(id) {
+  if (document.body.classList.contains("bloque")) {
+    return; // une animation est déjà en cours
+  }
+  document.body.classList.add("bloque"); // les boutons ne répondent plus (voir style.css)
+  const ecran = document.querySelector(".screen.active");
+  // > = les enfants directs de l'écran ; pour .icones et .liste, on prend ce qu'il y a dedans
+  const contenu = ecran.querySelectorAll(
+    ":scope > *:not(" + decor + "), .icones > *, .liste > *",
+  );
+  contenu.forEach(function (element) {
+    desagreger(element, 300);
+  });
+  setTimeout(function () {
+    allerVers(id);
+    remettre(contenu);
+    document.body.classList.remove("bloque");
+  }, 350);
+}
+
+// les listes DIRECTORY et OPTIONS : la ligne touchée reste, les autres se désagrègent
+function choisirLigne(ligne, lignes, id) {
+  document.body.classList.add("bloque");
+  ligne.classList.add("choisi");
+  lignes.forEach(function (autre) {
+    if (autre !== ligne) {
+      desagreger(autre, 400);
+    }
+  });
+  setTimeout(function () {
+    allerVers(id);
+    ligne.classList.remove("choisi");
+    remettre(lignes);
+    document.body.classList.remove("bloque");
+  }, 600);
+}
+
 const boutons = document.querySelectorAll(".nav-btn");
 
 boutons.forEach(function (bouton) {
   bouton.addEventListener("click", function () {
     setTimeout(function () {
-      const ecranActuel = document.querySelector(".screen.active");
-      const ecranCible = document.getElementById(bouton.dataset.target);
-
-      ecranActuel.classList.remove("active");
-      ecranCible.classList.add("active");
+      if (bouton.dataset.target === "login") {
+        allerVers("login"); // dans la série, SIGN IN passe au login sans transition
+      } else {
+        transitionVers(bouton.dataset.target);
+      }
     }, 150); // court délai : juste le temps de voir le bouton réagir
   });
 });
@@ -35,11 +83,7 @@ bootBouton.addEventListener("click", function () {
     // sur PC, le verrouillage n'existe pas : catch évite l'erreur rouge dans la console
     screen.orientation.lock("landscape").catch(function () {});
 
-    const ecranBoot = document.getElementById("boot");
-    const ecranSignIn = document.getElementById("signin");
-
-    ecranBoot.classList.remove("active");
-    ecranSignIn.classList.add("active");
+    allerVers("signin");
     setTimeout(function () {
       const bulle = document.getElementById("bulle");
       bulle.textContent = "SIGN IN";
@@ -115,6 +159,7 @@ choix.forEach(function (bouton) {
     viderIcones();
     document.getElementById("programme").textContent =
       "PROG: " + programmeChoisi; // court : tient dans la grille (1 lettre = 1 case, 15 cases max)
+    choisirLigne(bouton, choix, "actionlist");
   });
 });
 
@@ -148,12 +193,8 @@ runBouton.addEventListener("click", function () {
       document.getElementById("etat-timeline").textContent = "TIMELINE STABLE";
     }, 2000);
     brancheDetectee = false;
-    const ecranActuel = document.querySelector(".screen.active");
-    const ecranProgramme = document.getElementById(
-      programmeChoisi.toLowerCase(),
-    );
 
-    runBouton.disabled = true; // empêche un double clic pendant l'animation
+    document.body.classList.add("bloque"); // aucun autre clic pendant l'animation
     const lignes = document.querySelectorAll("#actionlist .liste > *");
 
     // 1. les icônes non choisies se désagrègent
@@ -176,9 +217,8 @@ runBouton.addEventListener("click", function () {
 
     // 3. puis on change d'écran et on remet tout en place pour le retour
     setTimeout(function () {
-      ecranActuel.classList.remove("active");
-      ecranProgramme.classList.add("active");
-      runBouton.disabled = false;
+      allerVers(programmeChoisi.toLowerCase());
+      document.body.classList.remove("bloque");
       remettre(icones);
       remettre(lignes);
       position = -30;
@@ -204,8 +244,11 @@ runBouton.addEventListener("click", function () {
 // --- DÉSAGRÉGATION : un élément disparaît en petits blocs de 6 px, comme dans la série ---
 function desagreger(element, duree) {
   const blocs = [];
-  for (let x = 0; x < element.offsetWidth; x = x + 6) {
-    for (let y = 0; y < element.offsetHeight; y = y + 6) {
+  // un SVG n'a pas d'offsetWidth : || prend alors clientWidth à la place
+  const largeur = element.offsetWidth || element.clientWidth;
+  const hauteur = element.offsetHeight || element.clientHeight;
+  for (let x = 0; x < largeur; x = x + 6) {
+    for (let y = 0; y < hauteur; y = y + 6) {
       blocs.push("M" + x + " " + y + "h6v6h-6z"); // un carré de 6 px
     }
   }
@@ -213,11 +256,12 @@ function desagreger(element, duree) {
     return Math.random() - 0.5; // mélange les blocs
   });
   const parEtape = Math.ceil(blocs.length / 10);
-  const minuteur = setInterval(function () {
+  // le minuteur est rangé dans l'élément : remettre() peut l'arrêter si le téléphone a du retard
+  element.minuteur = setInterval(function () {
     blocs.splice(0, parEtape);
     element.style.clipPath = "path('" + blocs.join("") + "')"; // seuls les blocs restants sont visibles
     if (blocs.length === 0) {
-      clearInterval(minuteur);
+      clearInterval(element.minuteur);
       element.style.visibility = "hidden";
     }
   }, duree / 10);
@@ -225,6 +269,7 @@ function desagreger(element, duree) {
 
 function remettre(elements) {
   elements.forEach(function (element) {
+    clearInterval(element.minuteur);
     element.style.clipPath = "";
     element.style.visibility = "";
     element.classList.remove("zoom");
@@ -318,13 +363,9 @@ const okBouton = document.getElementById("ok-btn");
 okBouton.addEventListener("click", function () {
   const champId = document.getElementById("agent-id");
   if (champId.value === "CANTINA") {
-    const ecranLogin = document.getElementById("login");
-    const ecranListe = document.getElementById("actionlist");
-
     okBouton.classList.add("valide");
     setTimeout(function () {
-      ecranLogin.classList.remove("active");
-      ecranListe.classList.add("active");
+      allerVers("actionlist");
       okBouton.classList.remove("valide");
     }, 900);
   } else {
@@ -379,10 +420,16 @@ setInterval(function () {
     brancheDetectee = true;
     document.getElementById("etat-timeline").textContent = "BRANCH DETECTED";
     setTimeout(function () {
-      document.getElementById("timeline").classList.remove("active");
-      document.getElementById("alerte").classList.add("active");
-      croissance = 70;
-      unites = 1.0; // chaque alerte repart de 1.00
+      // seulement si on est resté sur la timeline : BACK a pu être touché entre-temps
+      if (
+        document.getElementById("timeline").classList.contains("active") &&
+        document.body.classList.contains("bloque") === false &&
+        brancheDetectee
+      ) {
+        allerVers("alerte");
+        croissance = 70;
+        unites = 1.0; // chaque alerte repart de 1.00
+      }
     }, 1500);
   }
 
@@ -592,8 +639,7 @@ const resetBouton = document.getElementById("btn-reset");
 resetBouton.addEventListener("click", function () {
   croissance = 70;
   brancheDetectee = false;
-  document.getElementById("alerte").classList.remove("active");
-  document.getElementById("timeline").classList.add("active");
+  allerVers("timeline");
   document.getElementById("etat-timeline").textContent = "TIMELINE RESET";
   setTimeout(function () {
     document.getElementById("etat-timeline").textContent = "TIMELINE STABLE";
@@ -619,7 +665,11 @@ let trajets = 0;
 const bloc = document.getElementById("bloc-scan");
 
 setInterval(function () {
-  if (document.getElementById("scanner").classList.contains("active")) {
+  // BACK touché = écran bloqué : le scan s'arrête aussi
+  if (
+    document.getElementById("scanner").classList.contains("active") &&
+    document.body.classList.contains("bloque") === false
+  ) {
     position = position + 5 * sens;
     bloc.style.left = position + "%";
     bloc.style.transform = "scaleX(" + sens + ")"; // la traînée reste derrière le bloc
@@ -628,8 +678,7 @@ setInterval(function () {
       trajets = trajets + 1;
       // après 2 allers-retours, le scan est fini
       if (trajets === 4) {
-        document.getElementById("scanner").classList.remove("active");
-        document.getElementById("objet").classList.add("active");
+        allerVers("objet");
         afficherMots();
       }
     }
@@ -679,8 +728,63 @@ remplirFiche(missMinutes);
 const variantBouton = document.getElementById("btn-variant");
 variantBouton.addEventListener("click", function () {
   remplirFiche(variant);
-  document.getElementById("detection").classList.remove("active");
-  document.getElementById("personne").classList.add("active");
+  transitionVers("personne");
+});
+
+// --- DIRECTORY : le dossier touché ouvre sa page ---
+const dossiers = document.querySelectorAll(".dossier-choix");
+dossiers.forEach(function (dossier) {
+  dossier.addEventListener("click", function () {
+    if (dossier.dataset.target === "personne") {
+      remplirFiche(hunterC20);
+    }
+    choisirLigne(dossier, dossiers, dossier.dataset.target);
+  });
+});
+
+// --- SKETCH : dessiner au doigt ---
+const dessinCanvas = document.getElementById("dessin-canvas");
+const crayon3 = dessinCanvas.getContext("2d");
+
+// 1 pixel du canvas = 1 pixel de l'écran : le trait tombe pile sous le doigt
+function ajusterDessin() {
+  dessinCanvas.width = window.innerWidth - 36;
+  dessinCanvas.height = window.innerHeight - 36;
+}
+ajusterDessin();
+window.addEventListener("resize", ajusterDessin);
+
+let dessine = false; // vrai tant que le doigt touche l'écran
+
+// le doigt se pose : on règle le trait (celui de la série) et on commence un tracé
+dessinCanvas.addEventListener("pointerdown", function (evenement) {
+  dessine = true;
+  crayon3.strokeStyle = "#ffb347";
+  crayon3.lineWidth = 6;
+  crayon3.lineCap = "round";
+  crayon3.beginPath();
+  crayon3.moveTo(evenement.offsetX, evenement.offsetY);
+});
+
+// le doigt glisse : un petit trait jusqu'à sa nouvelle position
+dessinCanvas.addEventListener("pointermove", function (evenement) {
+  if (dessine) {
+    crayon3.lineTo(evenement.offsetX, evenement.offsetY);
+    crayon3.stroke();
+    // on repart d'ici : sinon tout le tracé est redessiné à chaque mouvement
+    crayon3.beginPath();
+    crayon3.moveTo(evenement.offsetX, evenement.offsetY);
+  }
+});
+
+// le doigt se lève (sur window : même s'il est sorti de la toile)
+window.addEventListener("pointerup", function () {
+  dessine = false;
+});
+
+const effacerBouton = document.getElementById("btn-effacer");
+effacerBouton.addEventListener("click", function () {
+  crayon3.clearRect(0, 0, dessinCanvas.width, dessinCanvas.height);
 });
 
 // --- RACCOURCI DE TRAVAIL (pour coder plus vite) ---
@@ -689,9 +793,8 @@ variantBouton.addEventListener("click", function () {
 // Live Server garde ce # quand il recharge la page : tu restes sur ton écran à chaque Ctrl+S.
 // Sans #, le TemPad démarre normalement par l'écran POWER.
 if (location.hash !== "") {
-  const ecranDirect = document.getElementById(location.hash.slice(1));
-  if (ecranDirect) {
-    document.querySelector(".screen.active").classList.remove("active");
-    ecranDirect.classList.add("active");
+  const idDirect = location.hash.slice(1);
+  if (document.getElementById(idDirect)) {
+    allerVers(idDirect);
   }
 }

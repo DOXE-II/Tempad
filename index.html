@@ -98,30 +98,26 @@
       <p class="statut">04.12.1985&nbsp;&nbsp;&nbsp;&nbsp;8232.467 // 9751.202</p>
     </section>
     <section id="options" class="screen">
+      <!-- data-programme = le programme que RUN PROGRAM lancera -->
       <div class="liste">
         <h2>SELECT PROGRAM</h2>
-        <button
-          class="nav-btn choix"
-          data-target="actionlist"
-          data-programme="SCANNER"
-        >
-          1.SCANNER
-        </button>
-        <button
-          class="nav-btn choix"
-          data-target="actionlist"
-          data-programme="DETECTION"
-        >
-          2.DETECTION
-        </button>
-        <button
-          class="nav-btn choix"
-          data-target="actionlist"
-          data-programme="TIMELINE"
-        >
-          3.TIMELINE
-        </button>
+        <button class="choix" data-programme="SCANNER">1.SCANNER</button>
+        <button class="choix" data-programme="DETECTION">2.DETECTION</button>
+        <button class="choix" data-programme="TIMELINE">3.TIMELINE</button>
       </div>
+      <div class="mini-icones">
+        <img src="assets/Mini_Icone_01.svg" alt="" />
+        <img src="assets/Mini_Icone_02.svg" alt="" />
+        <img src="assets/Mini_Icone_03.svg" alt="" />
+        <img src="assets/Mini_Icone_04.svg" alt="" />
+        <img src="assets/Mini_Icone_05.svg" alt="" />
+      </div>
+      <div class="logo logo-action">
+        <img src="assets/Logo_TVA_02.svg" class="logo-fonce" alt="" />
+        <img src="assets/Logo_TVA_01.svg" class="logo-clair" alt="TVA" />
+      </div>
+      <p class="statut">04.12.1985&nbsp;&nbsp;&nbsp;&nbsp;8232.467 // 9751.202</p>
+      <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 
     <section class="screen" id="scanner">
@@ -294,8 +290,10 @@
       <button class="nav-btn" data-target="actionlist">BACK</button>
     </section>
 
-    <!-- exercice 51 -->
+    <!-- SKETCH : le dessin au doigt -->
     <section class="screen" id="dessin">
+      <canvas id="dessin-canvas"></canvas>
+      <button id="btn-effacer">ERASE</button>
       <div class="mini-icones">
         <img src="assets/Mini_Icone_01.svg" alt="" />
         <img src="assets/Mini_Icone_02.svg" alt="" />
@@ -306,7 +304,7 @@
       <button class="nav-btn" data-target="directory">BACK</button>
     </section>
 
-    <!-- exercice 54 (bonus) -->
+    <!-- REPORT : exercice 59 -->
     <section class="screen" id="redaction">
       <div class="mini-icones">
         <img src="assets/Mini_Icone_01.svg" alt="" />
